@@ -1,0 +1,12 @@
+- id: email-and-hex
+  run: tools/run.py
+  input: { text: "Contact ana@example.com with token abcdef0123456789abcdef0123456789." }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ['"total": 2', '[REDACTED]', 'hex-token'], output_not_contains: ["ana@example.com", "abcdef0123456789abcdef0123456789"] }
+- id: clean-text
+  run: tools/run.py
+  input: { text: "The service started normally." }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ['"total": 0', 'The service started normally.'] }
+- id: invalid-text
+  run: tools/run.py
+  input: { text: 5 }
+  expect: { exit_code: 1 }

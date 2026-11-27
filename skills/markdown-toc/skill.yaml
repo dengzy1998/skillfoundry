@@ -1,0 +1,16 @@
+name: markdown-toc
+version: 0.1.0
+description: "Build a nested table of contents from Markdown ATX headings outside fenced code."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [markdown], properties: { markdown: { type: string }, max_depth: { type: integer, minimum: 1, maximum: 6 } } }
+outputs: { type: object, required: [toc, headings], properties: { toc: { type: string }, headings: { type: array, items: { type: object, required: [level, title, anchor], properties: { level: { type: integer, minimum: 1, maximum: 6 }, title: { type: string }, anchor: { type: string } } } } } }
+tags: [writing, documentation, markdown]

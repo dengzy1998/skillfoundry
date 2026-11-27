@@ -1,0 +1,14 @@
+- id: rate-limit-response
+  fixture: rate-limit
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["rate_limit_exceeded", '"retryable": true']
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: validation-response
+  fixture: validation
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["start_date", '"retryable": false']
+    output_not_contains: ["API_KEY", "password", "secret"]

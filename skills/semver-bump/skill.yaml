@@ -1,0 +1,16 @@
+name: semver-bump
+version: 0.1.0
+description: "Bump a SemVer version and return the previous and next versions."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [version, bump], properties: { version: { type: string }, bump: { type: string, enum: [major, minor, patch, prerelease] }, preid: { type: string } } }
+outputs: { type: object, required: [previous, version, bump], properties: { previous: { type: string }, version: { type: string }, bump: { type: string } } }
+tags: [coding, release, versioning]

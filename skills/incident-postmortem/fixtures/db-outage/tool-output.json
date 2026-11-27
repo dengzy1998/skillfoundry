@@ -1,0 +1,22 @@
+{
+  "summary": "A database failover left the orders service with elevated errors for 24 minutes while connections moved to the healthy replica.",
+  "impact": "About 18% of order requests failed or timed out between 09:12 and 09:36 UTC. No order records were lost, and retries completed after recovery.",
+  "root_cause": "The primary database became unavailable during a storage stall. Failover began automatically, but connection pools continued to target the former primary until their stale connections expired. The failover path lacked a fast pool refresh.",
+  "timeline": [
+    {"at": "09:12 UTC", "event": "Storage latency rose sharply on the primary database and order request failures began."},
+    {"at": "09:16 UTC", "event": "The on-call engineer acknowledged the database alert and confirmed replica health."},
+    {"at": "09:21 UTC", "event": "The database promoted the replica; some application connections remained attached to the former primary."},
+    {"at": "09:29 UTC", "event": "The service team refreshed the connection pools and error rates began to fall."},
+    {"at": "09:36 UTC", "event": "Order success rates returned to normal and monitoring confirmed recovery."}
+  ],
+  "action_items": [
+    {"item": "Refresh application connection pools automatically when database role changes.", "owner": "Orders platform team", "priority": "high"},
+    {"item": "Add a failover drill that measures request recovery time from the application layer.", "owner": "Database reliability team", "priority": "medium"},
+    {"item": "Alert on sustained storage latency before it affects database availability.", "owner": "Database operations", "priority": "medium"}
+  ],
+  "what_went_well": [
+    "Replica health checks completed quickly and gave responders a clear recovery target.",
+    "The on-call engineer coordinated database and application changes in one incident channel.",
+    "Request retries recovered transient failures without losing order records."
+  ]
+}

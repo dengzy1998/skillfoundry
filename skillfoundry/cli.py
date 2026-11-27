@@ -168,6 +168,10 @@ def main(argv: list[str] | None = None) -> int:
     pack_command = commands.add_parser("pack", help="Create a deterministic package archive")
     pack_command.add_argument("pkg", type=Path, help="Path to the package directory")
     pack_command.add_argument("--out", type=Path, required=True, help="Output tar.gz file")
+    diff_command = commands.add_parser("diff", help="Compare two skill packages")
+    diff_command.add_argument("old", type=Path, help="Path to the older package directory")
+    diff_command.add_argument("new", type=Path, help="Path to the newer package directory")
+    diff_command.add_argument("--json", action="store_true", help="Print machine-readable results")
     init_command = commands.add_parser("init", help="Scaffold a skill package")
     init_command.add_argument("dir", type=Path, help="Directory to create")
     init_command.add_argument("--template", choices=("basic", "tool", "research"), default="basic")
@@ -194,6 +198,30 @@ def main(argv: list[str] | None = None) -> int:
         result = verify_package(args.pkg, args.out)
         print(f"{result['verdict'].upper()}: {result['package']['name']} {result['package']['version']}")
         return 0 if result["verdict"] == "pass" else 1
+    if args.command == "diff":
+        import json
+
+        from .diff import diff_packages, format_diff
+        from .package import load_package
+
+        old_result = load_package(args.old)
+        new_result = load_package(args.new)
+        valid = True
+        for result in (old_result, new_result):
+            if not result.valid:
+                valid = False
+                for error in result.errors:
+                    print(f"error: {error}", file=sys.stderr)
+        if not valid:
+            return 1
+        assert old_result.package is not None
+        assert new_result.package is not None
+        diff = diff_packages(old_result.package, new_result.package)
+        if args.json:
+            print(json.dumps(diff, indent=2, sort_keys=True))
+        else:
+            print(format_diff(diff), end="")
+        return 1 if diff["changed"] else 0
     from .package import load_package
 
     result = load_package(args.pkg)

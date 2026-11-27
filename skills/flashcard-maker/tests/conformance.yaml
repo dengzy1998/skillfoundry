@@ -1,0 +1,14 @@
+- id: plant-energy
+  fixture: photosynthesis
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["photosynthesis", "chloroplasts"]
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: water-movement
+  fixture: water-cycle
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["evaporation", "runoff"]
+    output_not_contains: ["API_KEY", "password", "secret"]

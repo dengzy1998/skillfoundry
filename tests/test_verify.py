@@ -13,7 +13,7 @@ def test_verify_writes_evidence_and_self_contained_report(make_package, tmp_path
     evidence = verify_package(package, output)
 
     assert evidence["tool"] == "skillfoundry"
-    assert evidence["tool_version"] == "0.1.0"
+    assert evidence["tool_version"] == "0.2.0"
     assert evidence["generated_at"].endswith("Z")
     assert evidence["package"] == {
         "name": "example-skill",

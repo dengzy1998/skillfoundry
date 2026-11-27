@@ -1,0 +1,16 @@
+name: standup-notes
+version: 0.1.0
+description: "Organize rough work notes into a concise daily standup update."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object, required: [notes], properties: { notes: { type: string }, date: { type: string } } }
+outputs: { type: object, required: [yesterday, today, blockers], properties: { yesterday: { type: array, items: { type: string } }, today: { type: array, items: { type: string } }, blockers: { type: array, items: { type: string } } } }
+tags: [productivity, team, writing]

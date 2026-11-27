@@ -1,0 +1,16 @@
+name: api-error-explainer
+version: 0.1.0
+description: "Explain an API error response and identify the smallest useful next step."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object, required: [status, body], properties: { status: { type: integer }, body: { type: string }, endpoint: { type: string } } }
+outputs: { type: object, required: [likely_cause, explanation, retryable, next_steps], properties: { likely_cause: { type: string }, explanation: { type: string }, retryable: { type: boolean }, next_steps: { type: array, items: { type: string } } } }
+tags: [coding, api, debugging]

@@ -1,0 +1,48 @@
+- id: three-markers
+  run: tools/run.py
+  input: {"text": "// TODO: add tests\nplain line\n# FIXME repair parser\n/* HACK: temporary */"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 3", "\"items\": [{\"line\": 1, \"marker\": \"TODO\", \"text\": \"add tests\"}, {\"line\": 3, \"marker\": \"FIXME\", \"text\": \"repair parser\"}, {\"line\": 4, \"marker\": \"HACK\", \"text\": \"temporary */\"}]"]}
+- id: empty-text
+  run: tools/run.py
+  input: {"text": ""}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 0", "\"items\": []"]}
+- id: word-boundaries
+  run: tools/run.py
+  input: {"text": "TODOS NOTTODO TODO_suffix\ntodo\nTODO: yes"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 1", "\"items\": [{\"line\": 3, \"marker\": \"TODO\", \"text\": \"yes\"}]"]}
+- id: earliest-marker-per-line
+  run: tools/run.py
+  input: {"text": "FIXME: first TODO: second\nXXX"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 2", "\"items\": [{\"line\": 1, \"marker\": \"FIXME\", \"text\": \"first TODO: second\"}, {\"line\": 2, \"marker\": \"XXX\", \"text\": \"\"}]"]}
+- id: custom-markers
+  run: tools/run.py
+  input: {"text": "// TASK : ship\nTODO: omitted", "markers": ["TASK"]}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 1", "\"items\": [{\"line\": 1, \"marker\": \"TASK\", \"text\": \"ship\"}]"]}
+- id: empty-markers
+  run: tools/run.py
+  input: {"text": "TODO: omitted", "markers": []}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 0", "\"items\": []"]}
+- id: empty-marker-string
+  run: tools/run.py
+  input: {"text": "unmarked", "markers": [""]}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 0", "\"items\": []"]}
+- id: literal-marker
+  run: tools/run.py
+  input: {"text": "A.B: literal\nAxB: ignored", "markers": ["A.B"]}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["\"count\": 1", "\"items\": [{\"line\": 1, \"marker\": \"A.B\", \"text\": \"literal\"}]"]}
+- id: invalid-text
+  run: tools/run.py
+  input: {"text": false}
+  expect: {"exit_code": 1}
+- id: invalid-markers
+  run: tools/run.py
+  input: {"text": "TODO", "markers": ["TODO", 1]}
+  expect: {"exit_code": 1}
+- id: missing-text
+  run: tools/run.py
+  input: {}
+  expect: {"exit_code": 1}
+- id: non-object
+  run: tools/run.py
+  input: null
+  expect: {"exit_code": 1}

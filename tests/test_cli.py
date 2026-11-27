@@ -135,7 +135,7 @@ def test_version(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert "skillfoundry 0.1.0" in capsys.readouterr().out
+    assert "skillfoundry 0.2.0" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("command", ["validate", "inspect"])

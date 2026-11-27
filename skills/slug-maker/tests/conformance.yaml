@@ -1,0 +1,68 @@
+- id: hello-world
+  run: tools/run.py
+  input: {"text": "Hello World!"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"hello-world\"}"]}
+- id: fold-accents
+  run: tools/run.py
+  input: {"text": "Caf\u00e9 \u00dcber Alles"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"cafe-uber-alles\"}"]}
+- id: length-boundary
+  run: tools/run.py
+  input: {"text": "Hello Wonderful World", "max_length": 12}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"hello\"}"]}
+- id: exact-word-boundary
+  run: tools/run.py
+  input: {"text": "Hello World Again", "max_length": 11}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"hello-world\"}"]}
+- id: cut-at-separator
+  run: tools/run.py
+  input: {"text": "Hello World Again", "max_length": 12}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"hello-world\"}"]}
+- id: hard-cut
+  run: tools/run.py
+  input: {"text": "abcdefgh", "max_length": 4}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"abcd\"}"]}
+- id: minimum-length
+  run: tools/run.py
+  input: {"text": "Hello World", "max_length": 1}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"h\"}"]}
+- id: underscore
+  run: tools/run.py
+  input: {"text": " -- A  B/C -- ", "separator": "_"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"a_b_c\"}"]}
+- id: empty-text
+  run: tools/run.py
+  input: {"text": ""}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"\"}"]}
+- id: punctuation-only
+  run: tools/run.py
+  input: {"text": "--- ! _"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"\"}"]}
+- id: unicode-letters
+  run: tools/run.py
+  input: {"text": "\u6771\u4eac Caf\u00e9"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"slug\": \"\\u6771\\u4eac-cafe\"}"]}
+- id: invalid-length
+  run: tools/run.py
+  input: {"text": "hello", "max_length": 0}
+  expect: {"exit_code": 1}
+- id: boolean-length
+  run: tools/run.py
+  input: {"text": "hello", "max_length": true}
+  expect: {"exit_code": 1}
+- id: fractional-length
+  run: tools/run.py
+  input: {"text": "hello", "max_length": 1.5}
+  expect: {"exit_code": 1}
+- id: invalid-separator
+  run: tools/run.py
+  input: {"text": "hello", "separator": "/"}
+  expect: {"exit_code": 1}
+- id: invalid-text
+  run: tools/run.py
+  input: {"text": 12}
+  expect: {"exit_code": 1}
+- id: non-object
+  run: tools/run.py
+  input: []
+  expect: {"exit_code": 1}

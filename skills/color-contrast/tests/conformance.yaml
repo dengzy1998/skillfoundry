@@ -1,0 +1,24 @@
+- id: black-on-white
+  run: tools/run.py
+  input: { foreground: "#000000", background: "#FFFFFF" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ['"ratio": 21.0', '"aa_normal": true', '"aa_large": true', '"aaa_normal": true', '"aaa_large": true'] }
+- id: identical-white
+  run: tools/run.py
+  input: { foreground: "#FFFFFF", background: "#FFFFFF" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ['"ratio": 1.0', '"aa_normal": false', '"aa_large": false', '"aaa_normal": false', '"aaa_large": false'] }
+- id: mid-range-short-hex
+  run: tools/run.py
+  input: { foreground: "777", background: "#fff" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ['"ratio": 4.48', '"aa_normal": false', '"aa_large": true', '"aaa_normal": false', '"aaa_large": false'] }
+- id: invalid-color
+  run: tools/run.py
+  input: { foreground: "#xyz", background: "#fff" }
+  expect: { exit_code: 1 }
+- id: missing-color
+  run: tools/run.py
+  input: {}
+  expect: { exit_code: 1 }
+- id: non-object
+  run: tools/run.py
+  input: []
+  expect: { exit_code: 1 }

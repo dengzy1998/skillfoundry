@@ -1,0 +1,9 @@
+{
+  "likely_cause": "One or more request fields failed validation.",
+  "explanation": "The response code is 422 and the body identifies an invalid start_date field. This is a caller error; retrying the same request will return the same result.",
+  "retryable": false,
+  "next_steps": [
+    "Correct start_date to use the required YYYY-MM-DD format.",
+    "Resubmit the request after checking the other fields listed in the response."
+  ]
+}

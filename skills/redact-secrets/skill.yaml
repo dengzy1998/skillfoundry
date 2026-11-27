@@ -1,0 +1,16 @@
+name: redact-secrets
+version: 0.1.0
+description: "Replace common sensitive patterns in text and count each category found."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [text], properties: { text: { type: string } } }
+outputs: { type: object, required: [redacted, findings, total], properties: { redacted: { type: string }, findings: { type: array, items: { type: object, required: [kind, count], properties: { kind: { type: string }, count: { type: integer } } } }, total: { type: integer } } }
+tags: [security, ops, privacy]

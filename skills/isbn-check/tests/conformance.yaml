@@ -1,0 +1,76 @@
+- id: valid-isbn-13
+  run: tools/run.py
+  input: {"isbn": "978-0-13-468599-1"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-13\", \"normalized\": \"9780134685991\", \"valid\": true}"]}
+- id: invalid-isbn-13-checksum
+  run: tools/run.py
+  input: {"isbn": "978-0-13-468599-2"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-13\", \"normalized\": \"9780134685992\", \"valid\": false}"]}
+- id: valid-isbn-10
+  run: tools/run.py
+  input: {"isbn": "0-306-40615-2"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-10\", \"normalized\": \"0306406152\", \"valid\": true}"]}
+- id: valid-x-check-digit
+  run: tools/run.py
+  input: {"isbn": "0-8044-2957-X"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-10\", \"normalized\": \"080442957X\", \"valid\": true}"]}
+- id: invalid-isbn-10-checksum
+  run: tools/run.py
+  input: {"isbn": "0-306-40615-3"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-10\", \"normalized\": \"0306406153\", \"valid\": false}"]}
+- id: valid-979-prefix
+  run: tools/run.py
+  input: {"isbn": "9791234567896"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-13\", \"normalized\": \"9791234567896\", \"valid\": true}"]}
+- id: invalid-prefix
+  run: tools/run.py
+  input: {"isbn": "1234567890128"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-13\", \"normalized\": \"1234567890128\", \"valid\": false}"]}
+- id: empty-input
+  run: tools/run.py
+  input: {"isbn": ""}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"\", \"valid\": false}"]}
+- id: separators-only
+  run: tools/run.py
+  input: {"isbn": " - - \t\n"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"\", \"valid\": false}"]}
+- id: whitespace-separators
+  run: tools/run.py
+  input: {"isbn": " 978 0\t13 468599 1\n"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-13\", \"normalized\": \"9780134685991\", \"valid\": true}"]}
+- id: wrong-length
+  run: tools/run.py
+  input: {"isbn": "123-45"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"12345\", \"valid\": false}"]}
+- id: wrong-character
+  run: tools/run.py
+  input: {"isbn": "978-0-13-468599-?"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"\", \"valid\": false}"]}
+- id: misplaced-x
+  run: tools/run.py
+  input: {"isbn": "X306406152"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"X306406152\", \"valid\": false}"]}
+- id: x-in-isbn-13
+  run: tools/run.py
+  input: {"isbn": "978013468599X"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"978013468599X\", \"valid\": false}"]}
+- id: lowercase-x
+  run: tools/run.py
+  input: {"isbn": "0-8044-2957-x"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"\", \"normalized\": \"\", \"valid\": false}"]}
+- id: checksum-only-not-assignment
+  run: tools/run.py
+  input: {"isbn": "0000000000"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"format\": \"ISBN-10\", \"normalized\": \"0000000000\", \"valid\": true}"]}
+- id: non-string
+  run: tools/run.py
+  input: {"isbn": 9780134685991}
+  expect: {"exit_code": 1}
+- id: missing-isbn
+  run: tools/run.py
+  input: {}
+  expect: {"exit_code": 1}
+- id: non-object
+  run: tools/run.py
+  input: []
+  expect: {"exit_code": 1}

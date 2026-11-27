@@ -1,0 +1,14 @@
+- id: waiting-on-copy
+  fixture: with-blocker
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["checkout copy review", "Waiting on Priya"]
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: clear-day
+  fixture: clean-day
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["onboarding metrics", '"blockers": []']
+    output_not_contains: ["API_KEY", "password", "secret"]

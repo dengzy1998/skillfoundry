@@ -41,6 +41,7 @@ skillfoundry lint     my-skill
 skillfoundry test     my-skill
 skillfoundry verify   my-skill --out evidence/
 skillfoundry pack     my-skill --out my-skill-0.1.0.tar.gz
+skillfoundry diff     my-skill-v1 my-skill-v2   # what changed in the contract?
 ```
 
 ## What's in the box
@@ -53,6 +54,7 @@ skillfoundry pack     my-skill --out my-skill-0.1.0.tar.gz
 | `test` | Run conformance cases in a sandbox |
 | `verify` | All of the above + write an evidence bundle |
 | `inspect` | Human summary: permission surface, runtimes, test count |
+| `diff` | Compare two package versions: permissions (widened surface flagged), contract, conformance cases, files |
 | `pack` | Deterministic `.tar.gz` of a package (byte-identical re-packs) |
 | `catalog build` | Generate a static catalog site from a folder of packages |
 | `doctor` | Environment self-check |
@@ -60,14 +62,17 @@ skillfoundry pack     my-skill --out my-skill-0.1.0.tar.gz
 Plus a **GitHub Action** ([action/](action/)) that runs `verify` in CI and
 uploads the evidence bundle as an artifact.
 
-## The library: 24 reference skills
+## The library: 36 reference skills
 
-[`skills/`](skills/) ships 24 complete packages — each with a manifest,
+[`skills/`](skills/) ships 36 complete packages — each with a manifest,
 real instructions, fixtures, and passing conformance tests — across
 research, coding, content, data, devops, media and productivity:
 `paper-triage`, `citation-checker`, `csv-profiler`, `log-triage`,
 `thread-splitter`, `changelog-writer`, `subtitle-qa`, `unit-converter`,
-and 16 more. Browse them as a static site:
+plus v0.2 additions `semver-bump`, `todo-scanner`, `markdown-toc`,
+`json-diff-summary`, `isbn-check`, `color-contrast`, `redact-secrets`,
+`incident-postmortem`, `api-error-explainer`, `flashcard-maker`,
+and 18 more. Browse them as a static site:
 
 ```bash
 skillfoundry catalog build skills --out site/
@@ -96,9 +101,10 @@ SkillFoundry 给 AI agent 的「技能包」加了一层可验证性：每个技
 接口、下破坏性命令）；自带一致性测试（在受控沙箱/fixture 里跑它自己的
 工具脚本，用确定性断言核对输出）；最后用 `verify` 生成一份可携带的
 证据包（JSON + 单文件 HTML 报告），证明「这个包在何时、被检查了什么、
-结果如何」。全部离线、确定性运行，不需要大模型和 API key。仓库内置
-24 个完整示例技能包（论文筛选、CSV 画像、日志分诊、字幕质检等），
-每个都通过了自检。它的边界也写得很清楚：只验证「声明与行为是否一致」，
+结果如何」；还有 `diff` 命令对比两个版本的技能包，把权限是否扩大、
+输入输出契约和测试用例的变化逐项列清。全部离线、确定性运行，不需要
+大模型和 API key。仓库内置 36 个完整示例技能包（论文筛选、CSV 画像、
+日志分诊、字幕质检、密钥脱敏、事故复盘等），每个都通过了自检。它的边界也写得很清楚：只验证「声明与行为是否一致」，
 不评判输出质量好坏，不承诺绝对安全。
 
 ## Development

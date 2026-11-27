@@ -1,0 +1,56 @@
+- id: three-levels
+  run: tools/run.py
+  input: {"markdown": "# Guide\n\n## Setup\n### Run\n#### Omitted"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"guide\", \"level\": 1, \"title\": \"Guide\"}, {\"anchor\": \"setup\", \"level\": 2, \"title\": \"Setup\"}, {\"anchor\": \"run\", \"level\": 3, \"title\": \"Run\"}], \"toc\": \"- [Guide](#guide)\\n  - [Setup](#setup)\\n    - [Run](#run)\"}"]}
+- id: no-headings
+  run: tools/run.py
+  input: {"markdown": "Just prose.\nAnother line."}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [], \"toc\": \"\"}"]}
+- id: empty-markdown
+  run: tools/run.py
+  input: {"markdown": ""}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [], \"toc\": \"\"}"]}
+- id: fenced-code
+  run: tools/run.py
+  input: {"markdown": "# Visible\n```python\n## Hidden\n~~~\n### Also hidden\n```\n~~~text\n# Hidden too\n~~~~\n## End"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"visible\", \"level\": 1, \"title\": \"Visible\"}, {\"anchor\": \"end\", \"level\": 2, \"title\": \"End\"}], \"toc\": \"- [Visible](#visible)\\n  - [End](#end)\"}"]}
+- id: longer-opening-fence
+  run: tools/run.py
+  input: {"markdown": "````\n# Hidden\n```\n## Still hidden\n`````\n## Visible"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"visible\", \"level\": 2, \"title\": \"Visible\"}], \"toc\": \"- [Visible](#visible)\"}"]}
+- id: duplicate-anchors
+  run: tools/run.py
+  input: {"markdown": "# Hello, World!\n## Hello, World!\n## Hello, World!\n# hello-world-1\n## Keep_this - please"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"hello-world\", \"level\": 1, \"title\": \"Hello, World!\"}, {\"anchor\": \"hello-world-1\", \"level\": 2, \"title\": \"Hello, World!\"}, {\"anchor\": \"hello-world-2\", \"level\": 2, \"title\": \"Hello, World!\"}, {\"anchor\": \"hello-world-1-1\", \"level\": 1, \"title\": \"hello-world-1\"}, {\"anchor\": \"keep_this---please\", \"level\": 2, \"title\": \"Keep_this - please\"}], \"toc\": \"- [Hello, World!](#hello-world)\\n  - [Hello, World!](#hello-world-1)\\n  - [Hello, World!](#hello-world-2)\\n- [hello-world-1](#hello-world-1-1)\\n  - [Keep_this - please](#keep_this---please)\"}"]}
+- id: shallowest-relative-indent
+  run: tools/run.py
+  input: {"markdown": "## Setup ###\n#### Details\n###### Deep", "max_depth": 6}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"setup\", \"level\": 2, \"title\": \"Setup\"}, {\"anchor\": \"details\", \"level\": 4, \"title\": \"Details\"}, {\"anchor\": \"deep\", \"level\": 6, \"title\": \"Deep\"}], \"toc\": \"- [Setup](#setup)\\n    - [Details](#details)\\n        - [Deep](#deep)\"}"]}
+- id: atx-boundaries
+  run: tools/run.py
+  input: {"markdown": "#No space\n    # Indented\n####### Too deep\nSetext\n======\n   ## Valid ##\n#"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"valid\", \"level\": 2, \"title\": \"Valid\"}, {\"anchor\": \"\", \"level\": 1, \"title\": \"\"}], \"toc\": \"  - [Valid](#valid)\\n- [](#)\"}"]}
+- id: depth-one
+  run: tools/run.py
+  input: {"markdown": "## Same\n# Same", "max_depth": 1}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"same-1\", \"level\": 1, \"title\": \"Same\"}], \"toc\": \"- [Same](#same-1)\"}"]}
+- id: unclosed-fence
+  run: tools/run.py
+  input: {"markdown": "# Before\n~~~\n# Hidden"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"headings\": [{\"anchor\": \"before\", \"level\": 1, \"title\": \"Before\"}], \"toc\": \"- [Before](#before)\"}"]}
+- id: invalid-depth
+  run: tools/run.py
+  input: {"markdown": "# Heading", "max_depth": 7}
+  expect: {"exit_code": 1}
+- id: boolean-depth
+  run: tools/run.py
+  input: {"markdown": "# Heading", "max_depth": true}
+  expect: {"exit_code": 1}
+- id: invalid-markdown
+  run: tools/run.py
+  input: {"markdown": []}
+  expect: {"exit_code": 1}
+- id: non-object
+  run: tools/run.py
+  input: []
+  expect: {"exit_code": 1}

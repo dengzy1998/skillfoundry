@@ -1,0 +1,16 @@
+name: color-contrast
+version: 0.1.0
+description: "Compute WCAG 2.x contrast and text accessibility thresholds for two hex colors."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [foreground, background], properties: { foreground: { type: string }, background: { type: string } } }
+outputs: { type: object, required: [ratio, aa_normal, aa_large, aaa_normal, aaa_large], properties: { ratio: { type: number }, aa_normal: { type: boolean }, aa_large: { type: boolean }, aaa_normal: { type: boolean }, aaa_large: { type: boolean } } }
+tags: [design, accessibility, web]

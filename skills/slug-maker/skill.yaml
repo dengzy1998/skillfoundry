@@ -1,0 +1,16 @@
+name: slug-maker
+version: 0.1.0
+description: "Turn text into a lowercase slug with accent folding and optional length limits."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [text], properties: { text: { type: string }, separator: { type: string, enum: ["-", "_"] }, max_length: { type: integer, minimum: 1 } } }
+outputs: { type: object, required: [slug], properties: { slug: { type: string } } }
+tags: [writing, web, content]

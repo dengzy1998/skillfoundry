@@ -1,0 +1,16 @@
+name: incident-postmortem
+version: 0.1.0
+description: "Turn incident notes into a blameless postmortem with an owned action plan."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object, required: [service, started_at, resolved_at, timeline, impact], properties: { service: { type: string }, started_at: { type: string }, resolved_at: { type: string }, timeline: { type: array, items: { type: string } }, impact: { type: string } } }
+outputs: { type: object, required: [summary, impact, root_cause, timeline, action_items, what_went_well], properties: { summary: { type: string }, impact: { type: string }, root_cause: { type: string }, timeline: { type: array, items: { type: object, required: [at, event], properties: { at: { type: string }, event: { type: string } } } }, action_items: { type: array, items: { type: object, required: [item, owner, priority], properties: { item: { type: string }, owner: { type: string }, priority: { type: string, enum: [high, medium, low] } } } }, what_went_well: { type: array, items: { type: string } } } }
+tags: [ops, reliability, process]

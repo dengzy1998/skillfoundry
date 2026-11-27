@@ -1,0 +1,14 @@
+- id: database-failover
+  fixture: db-outage
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["failover", "connection pools"]
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: faulty-release
+  fixture: bad-deploy
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["rollback", "Worker runtime team"]
+    output_not_contains: ["API_KEY", "password", "secret"]

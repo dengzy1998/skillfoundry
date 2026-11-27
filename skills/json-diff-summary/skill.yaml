@@ -1,0 +1,16 @@
+name: json-diff-summary
+version: 0.1.0
+description: "Compare two JSON values and summarize added, removed and changed paths."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [before, after], properties: { before: {}, after: {} } }
+outputs: { type: object, required: [added, removed, changed, summary], properties: { added: { type: array, items: { type: string } }, removed: { type: array, items: { type: string } }, changed: { type: array, items: { type: object, required: [path, old, new], properties: { path: { type: string }, old: {}, new: {} } } }, summary: { type: object, required: [added, removed, changed], properties: { added: { type: integer, minimum: 0 }, removed: { type: integer, minimum: 0 }, changed: { type: integer, minimum: 0 } } } } }
+tags: [data, json, diff]

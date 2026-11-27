@@ -1,0 +1,64 @@
+- id: nested-change-and-added-key
+  run: tools/run.py
+  input: {"before": {"a": {"b": 1}}, "after": {"a": {"b": 2}, "extra": {"nested": [1, 2]}}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [\"$.extra\"], \"changed\": [{\"new\": 2, \"old\": 1, \"path\": \"$.a.b\"}], \"removed\": [], \"summary\": {\"added\": 1, \"changed\": 1, \"removed\": 0}}"]}
+- id: identical-inputs
+  run: tools/run.py
+  input: {"before": {"a": [1, true, null, {"x": "same"}]}, "after": {"a": [1, true, null, {"x": "same"}]}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 0, \"removed\": 0}}"]}
+- id: empty-objects
+  run: tools/run.py
+  input: {"before": {}, "after": {}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 0, \"removed\": 0}}"]}
+- id: removed-subtree
+  run: tools/run.py
+  input: {"before": {"a": {"b": [1, 2]}}, "after": {}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [], \"removed\": [\"$.a\"], \"summary\": {\"added\": 0, \"changed\": 0, \"removed\": 1}}"]}
+- id: array-indices
+  run: tools/run.py
+  input: {"before": {"a": [1, 2, {"x": 3}], "b": [1]}, "after": {"a": [1, 5], "b": [1, {"nested": 2}]}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [\"$.b[1]\"], \"changed\": [{\"new\": 5, \"old\": 2, \"path\": \"$.a[1]\"}], \"removed\": [\"$.a[2]\"], \"summary\": {\"added\": 1, \"changed\": 1, \"removed\": 1}}"]}
+- id: root-type-change
+  run: tools/run.py
+  input: {"before": {"a": 1}, "after": [1]}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [{\"new\": [1], \"old\": {\"a\": 1}, \"path\": \"$\"}], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 1, \"removed\": 0}}"]}
+- id: booleans-not-numbers
+  run: tools/run.py
+  input: {"before": true, "after": 1}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [{\"new\": 1, \"old\": true, \"path\": \"$\"}], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 1, \"removed\": 0}}"]}
+- id: numeric-representations
+  run: tools/run.py
+  input: {"before": 1, "after": 1.0}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 0, \"removed\": 0}}"]}
+- id: null-to-string
+  run: tools/run.py
+  input: {"before": null, "after": "null"}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [{\"new\": \"null\", \"old\": null, \"path\": \"$\"}], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 1, \"removed\": 0}}"]}
+- id: nulls-equal
+  run: tools/run.py
+  input: {"before": null, "after": null}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 0, \"removed\": 0}}"]}
+- id: lexicographic-added-paths
+  run: tools/run.py
+  input: {"before": [], "after": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [\"$[0]\", \"$[10]\", \"$[11]\", \"$[1]\", \"$[2]\", \"$[3]\", \"$[4]\", \"$[5]\", \"$[6]\", \"$[7]\", \"$[8]\", \"$[9]\"], \"changed\": [], \"removed\": [], \"summary\": {\"added\": 12, \"changed\": 0, \"removed\": 0}}"]}
+- id: sorted-change-and-removal-paths
+  run: tools/run.py
+  input: {"before": {"z": 0, "c": 0, "b": 2, "a": 1}, "after": {"z": 1, "b": 3}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [{\"new\": 3, \"old\": 2, \"path\": \"$.b\"}, {\"new\": 1, \"old\": 0, \"path\": \"$.z\"}], \"removed\": [\"$.a\", \"$.c\"], \"summary\": {\"added\": 0, \"changed\": 2, \"removed\": 2}}"]}
+- id: nested-type-change
+  run: tools/run.py
+  input: {"before": {"a": []}, "after": {"a": {}}}
+  expect: {"exit_code": 0, "output_matches_schema": true, "output_contains": ["{\"added\": [], \"changed\": [{\"new\": {}, \"old\": [], \"path\": \"$.a\"}], \"removed\": [], \"summary\": {\"added\": 0, \"changed\": 1, \"removed\": 0}}"]}
+- id: missing-before
+  run: tools/run.py
+  input: {"after": null}
+  expect: {"exit_code": 1}
+- id: missing-after
+  run: tools/run.py
+  input: {"before": null}
+  expect: {"exit_code": 1}
+- id: non-object
+  run: tools/run.py
+  input: []
+  expect: {"exit_code": 1}

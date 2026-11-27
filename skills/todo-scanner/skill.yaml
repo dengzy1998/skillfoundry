@@ -1,0 +1,16 @@
+name: todo-scanner
+version: 0.1.0
+description: "Find task markers in text and report their line numbers and remaining text."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [text], properties: { text: { type: string }, markers: { type: array, items: { type: string } } } }
+outputs: { type: object, required: [count, items], properties: { count: { type: integer, minimum: 0 }, items: { type: array, items: { type: object, required: [line, marker, text], properties: { line: { type: integer, minimum: 1 }, marker: { type: string }, text: { type: string } } } } } }
+tags: [coding, review, tech-debt]

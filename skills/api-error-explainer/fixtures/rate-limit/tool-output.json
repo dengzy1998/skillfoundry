@@ -1,0 +1,9 @@
+{
+  "likely_cause": "The client exceeded the request rate allowed for this endpoint.",
+  "explanation": "The response code is 429 and the body reports rate_limit_exceeded. The service asks clients to wait before sending more requests, so this is a temporary condition rather than a malformed request.",
+  "retryable": true,
+  "next_steps": [
+    "Wait for the retry_after interval in the response, then retry once.",
+    "Reduce request frequency or add backoff if the limit is reached repeatedly."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "summary": "A release introduced a configuration parsing error that prevented a subset of workers from starting; rolling back restored normal processing.",
+  "impact": "Between 14:05 and 14:22 UTC, roughly 11% of background jobs were delayed. The queue drained after rollback, with no confirmed data loss.",
+  "root_cause": "The release changed a configuration field while the validation step exercised only the default worker profile. A second supported profile accepted the package but failed at startup, and the rollout did not pause on the early increase in worker restarts.",
+  "timeline": [
+    {"at": "14:05 UTC", "event": "The new release began rolling out to workers using the secondary profile."},
+    {"at": "14:08 UTC", "event": "Worker restarts increased and job processing slowed for the affected queue."},
+    {"at": "14:11 UTC", "event": "Monitoring alerted the release operator, who paused the rollout and compared worker logs."},
+    {"at": "14:16 UTC", "event": "The team started a rollback after confirming the failure was limited to the new configuration."},
+    {"at": "14:22 UTC", "event": "Workers returned to the prior release and the queue began draining normally."}
+  ],
+  "action_items": [
+    {"item": "Run configuration validation for every supported worker profile before release.", "owner": "Worker runtime team", "priority": "high"},
+    {"item": "Pause staged rollout automatically when worker restarts exceed the service threshold.", "owner": "Release engineering", "priority": "high"},
+    {"item": "Add a dashboard panel for queue delay alongside worker restart rates.", "owner": "Operations team", "priority": "low"}
+  ],
+  "what_went_well": [
+    "The staged rollout limited the number of workers exposed to the faulty configuration.",
+    "Restart alerts reached the release operator before the queue became difficult to recover.",
+    "The rollback path was available and restored processing without manual data repair."
+  ]
+}

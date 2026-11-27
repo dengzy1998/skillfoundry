@@ -1,0 +1,9 @@
+{
+  "cards": [
+    {"front": "What is photosynthesis?", "back": "The process plants use to convert light energy into chemical energy."},
+    {"front": "Where does photosynthesis take place in plant cells?", "back": "In chloroplasts."},
+    {"front": "What gas do plants take in for photosynthesis?", "back": "Carbon dioxide."},
+    {"front": "What sugar is produced during photosynthesis?", "back": "Glucose."}
+  ],
+  "source_summary": "Photosynthesis uses light in chloroplasts to turn carbon dioxide and water into glucose and release oxygen."
+}

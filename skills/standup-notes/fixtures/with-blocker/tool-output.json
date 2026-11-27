@@ -1,0 +1,13 @@
+{
+  "yesterday": [
+    "Finished the checkout copy review.",
+    "Fixed the mobile spacing issue."
+  ],
+  "today": [
+    "Test the new signup flow.",
+    "Write up the release notes."
+  ],
+  "blockers": [
+    "Waiting on Priya to approve the final copy."
+  ]
+}

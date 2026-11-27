@@ -60,13 +60,16 @@ where a case declares `recorded: true`. No LLM is invoked — conformance is det
   `evidence.json` (machine-readable: manifest hash, timestamps, per-check results, environment)
   and `report.html` (single-file static report, no external assets)
 - `inspect <pkg>` — print a human summary (permissions surface, runtimes, test count)
+- `diff <old-pkg> <new-pkg> [--json]` — compare two package versions: metadata, runtimes,
+  tags, permissions (flagging a widened declared surface), input/output contract changes,
+  conformance case changes, and file inventory; exit 0 when identical, 1 when different
 - `pack <pkg> [--out file]` — deterministic .tar.gz of the package (sorted entries, fixed mtime)
 - `catalog build <dir-of-packages> --out site/` — static catalog site (index.html + one page
   per skill) generated from manifests; pure static, no JS frameworks
 - `doctor` — environment self-check
 
 ## Reference skill library (`skills/` in repo root)
-24 real, useful skill packages across categories (research, coding, content, data, devops,
+36 real, useful skill packages across categories (research, coding, content, data, devops,
 media, productivity), each complete: manifest with honest permissions, SKILL.md instructions
 a runtime could actually follow, fixtures, and >=2 conformance cases that PASS in fixture mode.
 
@@ -74,7 +77,7 @@ a runtime could actually follow, fixtures, and >=2 conformance cases that PASS i
 ```
 skillfoundry/           # python package
 tests/                  # pytest suite for the tool itself
-skills/                 # 24 reference packages
+skills/                 # 36 reference packages
 examples/               # a worked example + sample evidence report
 docs/                   # format spec, authoring guide, security model, faq
 action/                 # GitHub Action (action.yml + README) wrapping `verify`

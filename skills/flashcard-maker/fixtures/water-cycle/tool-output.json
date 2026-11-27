@@ -1,0 +1,9 @@
+{
+  "cards": [
+    {"front": "What is evaporation in the water cycle?", "back": "Liquid water changes into water vapor."},
+    {"front": "What is condensation?", "back": "Water vapor cools and forms liquid droplets."},
+    {"front": "What is precipitation?", "back": "Water falls from clouds as rain, snow, sleet, or hail."},
+    {"front": "What process returns water to rivers and oceans over land?", "back": "Runoff."}
+  ],
+  "source_summary": "The water cycle moves water through evaporation, condensation, precipitation, and runoff."
+}

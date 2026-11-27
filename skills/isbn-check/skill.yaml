@@ -1,0 +1,16 @@
+name: isbn-check
+version: 0.1.0
+description: "Normalize an ISBN string and validate its ISBN-10 or ISBN-13 checksum."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [isbn], properties: { isbn: { type: string } } }
+outputs: { type: object, required: [valid, format, normalized], properties: { valid: { type: boolean }, format: { type: string, enum: ["ISBN-10", "ISBN-13", ""] }, normalized: { type: string, pattern: '^[0-9X]*$' } } }
+tags: [data, books, validation]
