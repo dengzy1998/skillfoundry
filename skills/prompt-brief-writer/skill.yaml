@@ -1,0 +1,16 @@
+name: prompt-brief-writer
+version: 0.1.0
+description: "Turn a vague media-generation wish into a structured creative brief: subject, style, constraints and negative constraints."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [brief], properties: { brief: { type: object, required: [subject, style, constraints, avoid], properties: { subject: { type: string }, style: { type: string }, constraints: { type: array, items: { type: string } }, avoid: { type: array, items: { type: string } } } } } }
+tags: [media, prompts, creative]

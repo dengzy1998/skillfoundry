@@ -1,0 +1,8 @@
+- id: short-text
+  run: tools/run.py
+  input: { text: "One short post." }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["(1/1)"] }
+- id: long-text
+  run: tools/run.py
+  input: { text: "This is a fairly long sentence that keeps going with more words to split across several posts. This is a fairly long sentence that keeps going with more words to split across several posts. This is a fairly long sentence that keeps going with more words to split across several posts. This is a fairly long sentence that keeps going with more words to split across several posts. This is a fairly long sentence that keeps going with more words to split across several posts. This is a fairly long sentence that keeps going with more words to split across several posts." }
+  expect: { exit_code: 0, output_matches_schema: true }

@@ -1,0 +1,16 @@
+- id: blocked
+  fixture: blocked
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "blockers"
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: ready
+  fixture: ready
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "ready"
+    output_not_contains: ["API_KEY", "password", "secret"]

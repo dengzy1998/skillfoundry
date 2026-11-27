@@ -1,0 +1,8 @@
+- id: normal-week
+  fixture: normal
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "Gravy Radar"
+    output_not_contains: ["API_KEY", "password", "secret"]

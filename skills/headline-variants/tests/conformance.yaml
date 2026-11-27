@@ -1,0 +1,8 @@
+- id: ai-tools-post
+  fixture: ai-post
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "variants"
+    output_not_contains: ["API_KEY", "password", "secret"]

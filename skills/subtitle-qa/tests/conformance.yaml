@@ -1,0 +1,8 @@
+- id: clean-cues
+  run: tools/run.py
+  input: { cues: [{ start: 0, end: 2, text: "Hello." }, { start: 2, end: 4, text: "World." }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"cues\": 2"] }
+- id: overlapping
+  run: tools/run.py
+  input: { cues: [{ start: 0, end: 3, text: "First." }, { start: 2, end: 4, text: "Second." }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["overlaps previous cue"] }

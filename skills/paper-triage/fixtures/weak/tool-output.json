@@ -1,0 +1,8 @@
+{
+  "decision": "skip",
+  "score": 2,
+  "reasons": [
+    "Topic is speech synthesis, unrelated to the stated focus",
+    "Abstract promises a demo with no evaluation"
+  ]
+}

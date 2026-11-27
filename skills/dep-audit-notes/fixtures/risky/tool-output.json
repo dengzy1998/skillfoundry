@@ -1,0 +1,12 @@
+{
+  "risks": [
+    {
+      "package": "old-parser",
+      "issue": "Three major versions behind and unmaintained for 30 months; upstream fixed two parsing crashes since",
+      "severity": "high"
+    }
+  ],
+  "recommendations": [
+    "Upgrade old-parser to the current major or replace it with the standard library parser"
+  ]
+}

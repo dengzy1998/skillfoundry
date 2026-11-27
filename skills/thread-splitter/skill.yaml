@@ -1,0 +1,16 @@
+name: thread-splitter
+version: 0.1.0
+description: "Split a long text into numbered social posts of at most 270 characters without breaking words."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [text], properties: { text: { type: string } } }
+outputs: { type: object, required: [posts, count], properties: { posts: { type: array, items: { type: string } }, count: { type: integer } } }
+tags: [content, social, writing]

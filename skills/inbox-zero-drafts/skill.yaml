@@ -1,0 +1,16 @@
+name: inbox-zero-drafts
+version: 0.1.0
+description: "Draft short replies for a batch of inbox messages: one draft per message, matching intent and never inventing commitments."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [drafts], properties: { drafts: { type: array, items: { type: object, required: [message_id, intent, draft], properties: { message_id: { type: string }, intent: { type: string, enum: [accept, decline, defer, clarify, acknowledge] }, draft: { type: string } } } } } }
+tags: [productivity, email, drafts]

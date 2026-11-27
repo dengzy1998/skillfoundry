@@ -1,0 +1,16 @@
+name: dedupe-records
+version: 0.1.0
+description: "Remove duplicate records from a JSON array by a chosen key, keeping the first occurrence."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [records, key], properties: { records: { type: array, items: { type: object } }, key: { type: string } } }
+outputs: { type: object, required: [records, removed], properties: { records: { type: array }, removed: { type: integer } } }
+tags: [data, cleaning, json]

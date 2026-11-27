@@ -1,0 +1,13 @@
+{
+  "gaps": [
+    {
+      "area": "parse_manifest",
+      "missing_tests": [
+        "rejects manifest with missing name",
+        "rejects negative version components",
+        "accepts manifest with only required fields"
+      ],
+      "priority": "high"
+    }
+  ]
+}

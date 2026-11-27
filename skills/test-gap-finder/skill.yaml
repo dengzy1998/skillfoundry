@@ -1,0 +1,16 @@
+name: test-gap-finder
+version: 0.1.0
+description: "Given a module outline, identify untested areas and the specific tests that are missing, prioritised by risk."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [gaps], properties: { gaps: { type: array, items: { type: object, required: [area, missing_tests, priority], properties: { area: { type: string }, missing_tests: { type: array, items: { type: string } }, priority: { type: string, enum: [high, medium, low] } } } } } }
+tags: [coding, testing, quality]

@@ -1,0 +1,16 @@
+name: dep-audit-notes
+version: 0.1.0
+description: "Turn a dependency list into audit notes: risky, outdated or unnecessary dependencies with concrete recommendations."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [risks, recommendations], properties: { risks: { type: array, items: { type: object, required: [package, issue, severity], properties: { package: { type: string }, issue: { type: string }, severity: { type: string, enum: [high, medium, low] } } } }, recommendations: { type: array, items: { type: string } } } }
+tags: [coding, dependencies, security]

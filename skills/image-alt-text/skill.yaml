@@ -1,0 +1,16 @@
+name: image-alt-text
+version: 0.1.0
+description: "Write alt text for an image from its description: informative for content images, empty for decorative ones."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [alt_text, decorative], properties: { alt_text: { type: string }, decorative: { type: boolean } } }
+tags: [media, accessibility, content]

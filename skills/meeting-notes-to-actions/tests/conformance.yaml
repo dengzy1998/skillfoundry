@@ -1,0 +1,8 @@
+- id: two-actions
+  run: tools/run.py
+  input: { notes: "Discussed launch. TODO: @mei send the invites. Budget approved. TODO: book the room." }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["send the invites", "book the room"] }
+- id: no-actions
+  run: tools/run.py
+  input: { notes: "General discussion, nothing decided." }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["actions"] }

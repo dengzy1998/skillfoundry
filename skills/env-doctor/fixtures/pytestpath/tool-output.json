@@ -1,0 +1,10 @@
+{
+  "status": "degraded",
+  "findings": [
+    {
+      "problem": "pytest is installed but not importable: user site-packages is missing from the Python path",
+      "fix": "Run pytest with PYTHONPATH set to the user site-packages directory, or reinstall pytest into the active environment",
+      "severity": "medium"
+    }
+  ]
+}

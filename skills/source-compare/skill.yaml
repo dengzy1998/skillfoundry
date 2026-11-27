@@ -1,0 +1,16 @@
+name: source-compare
+version: 0.1.0
+description: "Compare two or three provided sources on one claim and report agreements, disagreements and a confidence level."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [agreements, disagreements, confidence], properties: { agreements: { type: array, items: { type: string } }, disagreements: { type: array, items: { type: string } }, confidence: { type: string, enum: [low, medium, high] } } }
+tags: [research, fact-check, synthesis]

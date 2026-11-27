@@ -1,0 +1,8 @@
+- id: pytest-path
+  fixture: pytestpath
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "site-packages"
+    output_not_contains: ["API_KEY", "password", "secret"]

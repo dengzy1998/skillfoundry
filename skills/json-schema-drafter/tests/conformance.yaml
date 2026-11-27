@@ -1,0 +1,8 @@
+- id: user-object
+  fixture: userobj
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "schema"
+    output_not_contains: ["API_KEY", "password", "secret"]

@@ -1,0 +1,16 @@
+name: log-triage
+version: 0.1.0
+description: "Triage a log excerpt: count errors and warnings and surface the most frequent error lines."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [log], properties: { log: { type: string } } }
+outputs: { type: object, required: [errors, warnings, top_errors], properties: { errors: { type: integer }, warnings: { type: integer }, top_errors: { type: array, items: { type: string } } } }
+tags: [devops, logs, debugging]

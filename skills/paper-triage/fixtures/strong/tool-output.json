@@ -1,0 +1,8 @@
+{
+  "decision": "read",
+  "score": 9,
+  "reasons": [
+    "Directly evaluates retrieval under distribution shift, the user's current focus",
+    "Reports a controlled ablation, not only headline metrics"
+  ]
+}

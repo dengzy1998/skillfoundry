@@ -1,0 +1,8 @@
+- id: noisy-log
+  run: tools/run.py
+  input: { log: "INFO start\nERROR disk full\nWARN slow query\nERROR disk full\nINFO done" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"errors\": 2", "disk full"] }
+- id: clean-log
+  run: tools/run.py
+  input: { log: "INFO all good" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"errors\": 0"] }

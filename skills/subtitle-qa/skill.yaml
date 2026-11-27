@@ -1,0 +1,16 @@
+name: subtitle-qa
+version: 0.1.0
+description: "Quality-check subtitle cues: flag overlapping cues and lines over 42 characters."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [cues], properties: { cues: { type: array, items: { type: object, required: [start, end, text], properties: { start: { type: number }, end: { type: number }, text: { type: string } } } } } }
+outputs: { type: object, required: [cues, issues], properties: { cues: { type: integer }, issues: { type: array, items: { type: object, required: [cue, problem], properties: { cue: { type: integer }, problem: { type: string } } } } } }
+tags: [media, subtitles, quality]

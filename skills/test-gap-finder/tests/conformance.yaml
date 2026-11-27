@@ -1,0 +1,16 @@
+- id: parser-gaps
+  fixture: parser
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "parse_manifest"
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: covered
+  fixture: covered
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "format_duration"
+    output_not_contains: ["API_KEY", "password", "secret"]

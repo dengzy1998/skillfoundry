@@ -1,0 +1,8 @@
+- id: two-mails
+  fixture: mails
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "message_id"
+    output_not_contains: ["API_KEY", "password", "secret"]

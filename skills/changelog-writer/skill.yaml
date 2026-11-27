@@ -1,0 +1,16 @@
+name: changelog-writer
+version: 0.1.0
+description: "Group conventional-commit records into a Keep-a-Changelog style Markdown section."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [commits], properties: { commits: { type: array, items: { type: object, required: [type, message], properties: { type: { type: string }, scope: { type: string }, message: { type: string } } } } } }
+outputs: { type: object, required: [markdown], properties: { markdown: { type: string } } }
+tags: [coding, release, documentation]

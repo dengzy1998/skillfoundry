@@ -1,0 +1,21 @@
+{
+  "schema": {
+    "type": "object",
+    "required": [
+      "id",
+      "email"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "email": {
+        "type": "string",
+        "format": "email"
+      },
+      "nickname": {
+        "type": "string"
+      }
+    }
+  }
+}

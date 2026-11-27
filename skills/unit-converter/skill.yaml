@@ -1,0 +1,16 @@
+name: unit-converter
+version: 0.1.0
+description: "Convert between common units of length, mass and temperature with exact factors."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [value, from_unit, to_unit], properties: { value: { type: number }, from_unit: { type: string }, to_unit: { type: string } } }
+outputs: { type: object, required: [value, unit], properties: { value: { type: number }, unit: { type: string } } }
+tags: [data, units, utility]

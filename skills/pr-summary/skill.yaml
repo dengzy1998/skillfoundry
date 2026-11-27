@@ -1,0 +1,16 @@
+name: pr-summary
+version: 0.1.0
+description: "Summarise a pull request from its file stats and rate its review risk."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [files], properties: { files: { type: array, items: { type: object, required: [path, additions, deletions], properties: { path: { type: string }, additions: { type: integer }, deletions: { type: integer } } } } } }
+outputs: { type: object, required: [files_changed, additions, deletions, risk, summary], properties: { files_changed: { type: integer }, additions: { type: integer }, deletions: { type: integer }, risk: { type: string, enum: [low, medium, high] }, summary: { type: string } } }
+tags: [coding, review, git]

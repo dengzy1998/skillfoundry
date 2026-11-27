@@ -1,0 +1,8 @@
+- id: km-to-mi
+  run: tools/run.py
+  input: { value: 10, from_unit: "km", to_unit: "mi" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["6.213712"] }
+- id: celsius-to-f
+  run: tools/run.py
+  input: { value: 100, from_unit: "C", to_unit: "F" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["212"] }

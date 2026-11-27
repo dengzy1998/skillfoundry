@@ -1,0 +1,45 @@
+{
+  "environment": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "python_version": "3.12.3"
+  },
+  "generated_at": "2026-11-27T11:25:45.223302Z",
+  "package": {
+    "manifest_sha256": "cbe5700a7a97889d09e44fb0665545136f689e01102640f5c2ef0a85a5128a1d",
+    "name": "csv-profiler",
+    "root_name": "csv-profiler",
+    "version": "0.1.0"
+  },
+  "stages": {
+    "conformance": {
+      "cases": [
+        {
+          "duration_s": 0.173252,
+          "failures": [],
+          "id": "simple-csv",
+          "passed": true
+        },
+        {
+          "duration_s": 0.108165,
+          "failures": [],
+          "id": "header-only",
+          "passed": true
+        }
+      ],
+      "failed": 0,
+      "passed": 2
+    },
+    "lint": {
+      "errors": 0,
+      "findings": [],
+      "warnings": 0
+    },
+    "validate": {
+      "errors": [],
+      "ok": true
+    }
+  },
+  "tool": "skillfoundry",
+  "tool_version": "0.1.0",
+  "verdict": "pass"
+}

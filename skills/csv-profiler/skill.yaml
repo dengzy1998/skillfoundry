@@ -1,0 +1,16 @@
+name: csv-profiler
+version: 0.1.0
+description: "Profile CSV text: row and column counts, column names and per-column null counts."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [csv], properties: { csv: { type: string } } }
+outputs: { type: object, required: [rows, columns, null_counts], properties: { rows: { type: integer }, columns: { type: array, items: { type: string } }, null_counts: { type: object } } }
+tags: [data, csv, analysis]

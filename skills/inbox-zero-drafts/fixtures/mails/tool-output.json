@@ -1,0 +1,14 @@
+{
+  "drafts": [
+    {
+      "message_id": "m1",
+      "intent": "defer",
+      "draft": "Thanks for sending this over. I am mid-deadline this week and will review it properly on Monday."
+    },
+    {
+      "message_id": "m2",
+      "intent": "decline",
+      "draft": "Appreciate the offer, but it is not a fit for me right now, so I will pass."
+    }
+  ]
+}

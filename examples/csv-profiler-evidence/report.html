@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verification report — csv-profiler</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f5f7fa; color: #17202a; }
+    body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    h1, h2 { line-height: 1.2; }
+    .summary, section { background: white; border: 1px solid #d9e0e8; border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0; }
+    .badge { display: inline-block; border-radius: 999px; padding: .35rem .75rem; color: white; font-weight: 700; }
+    .pass { color: #137333; } .fail { color: #b3261e; }
+    .badge.pass { background: #137333; } .badge.fail { background: #b3261e; }
+    table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: .55rem; border-bottom: 1px solid #e5e9ef; }
+    .empty { color: #5f6b76; } ul { padding-left: 1.4rem; }
+  </style>
+</head>
+<body>
+  <h1>Verification report</h1>
+  <div class="summary">
+    <h2>csv-profiler <small>0.1.0</small></h2>
+    <p>Verdict: <span class="badge pass">PASS</span></p>
+  </div>
+  <section><h2>Validation</h2><p>PASS — 0 error(s)</p><p>No errors.</p></section>
+  <section><h2>Lint</h2><p>0 error(s), 0 warning(s)</p><ul><li class="empty">No lint findings.</li></ul></section>
+  <section><h2>Conformance</h2><p>2 passed, 0 failed</p>
+    <table><thead><tr><th>Case</th><th>Result</th><th>Details</th></tr></thead><tbody><tr><td>simple-csv</td><td class="pass">PASS</td><td></td></tr><tr><td>header-only</td><td class="pass">PASS</td><td></td></tr></tbody></table>
+  </section>
+</body>
+</html>

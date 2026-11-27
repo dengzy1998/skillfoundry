@@ -1,0 +1,8 @@
+- id: daily-nine
+  run: tools/run.py
+  input: { expression: "0 9 * * *" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["at minute 0", "at hour 9"] }
+- id: monday-nine
+  run: tools/run.py
+  input: { expression: "0 9 * * 1" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["Monday"] }

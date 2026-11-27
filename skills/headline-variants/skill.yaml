@@ -1,0 +1,16 @@
+name: headline-variants
+version: 0.1.0
+description: "Generate headline variants for an article in distinct styles and recommend one, with the reason tied to the article's audience."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [variants, recommended, why], properties: { variants: { type: array, items: { type: string } }, recommended: { type: string }, why: { type: string } } }
+tags: [content, writing, headlines]

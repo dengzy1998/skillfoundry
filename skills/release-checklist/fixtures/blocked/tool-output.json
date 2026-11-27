@@ -1,0 +1,11 @@
+{
+  "ready": false,
+  "blockers": [
+    "Breaking change without a migration note",
+    "No tests were run"
+  ],
+  "checks": [
+    "Bump the version",
+    "Update the changelog"
+  ]
+}

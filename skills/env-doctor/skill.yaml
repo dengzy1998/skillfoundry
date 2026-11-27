@@ -1,0 +1,16 @@
+name: env-doctor
+version: 0.1.0
+description: "Diagnose a development environment from a probe report: summarise status and the fixes that matter, in order."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [status, findings], properties: { status: { type: string, enum: [healthy, degraded, broken] }, findings: { type: array, items: { type: object, required: [problem, fix, severity], properties: { problem: { type: string }, fix: { type: string }, severity: { type: string, enum: [high, medium, low] } } } } } }
+tags: [devops, environment, diagnosis]

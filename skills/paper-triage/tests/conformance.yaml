@@ -1,0 +1,16 @@
+- id: strong-match
+  fixture: strong
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "read"
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: weak-match
+  fixture: weak
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "skip"
+    output_not_contains: ["API_KEY", "password", "secret"]

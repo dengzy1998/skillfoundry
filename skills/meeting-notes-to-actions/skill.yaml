@@ -1,0 +1,16 @@
+name: meeting-notes-to-actions
+version: 0.1.0
+description: "Extract action items from meeting notes: lines marked TODO or with an @owner become structured actions."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [notes], properties: { notes: { type: string } } }
+outputs: { type: object, required: [actions], properties: { actions: { type: array, items: { type: object, required: [task], properties: { task: { type: string }, owner: { type: string } } } } } }
+tags: [productivity, meetings, notes]

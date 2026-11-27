@@ -1,0 +1,16 @@
+name: json-schema-drafter
+version: 0.1.0
+description: "Draft a JSON Schema from example JSON values, inferring types, required fields and formats conservatively."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [schema], properties: { schema: { type: object } } }
+tags: [data, json, schema]

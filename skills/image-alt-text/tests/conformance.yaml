@@ -1,0 +1,16 @@
+- id: chart
+  fixture: chart
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "Line chart"
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: divider
+  fixture: divider
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "decorative"
+    output_not_contains: ["API_KEY", "password", "secret"]

@@ -1,0 +1,16 @@
+name: paper-triage
+version: 0.1.0
+description: "Triage a research paper from its abstract: decide read, skim or skip, with a score and explicit reasons."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: [api.crossref.org] }
+  env: []
+  commands: []
+inputs: { type: object, required: [title, abstract], properties: { title: { type: string }, abstract: { type: string }, user_focus: { type: string } } }
+outputs: { type: object, required: [decision, score, reasons], properties: { decision: { type: string, enum: [read, skim, skip] }, score: { type: integer, minimum: 1, maximum: 10 }, reasons: { type: array, items: { type: string } } } }
+tags: [research, papers, triage]

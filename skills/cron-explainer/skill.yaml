@@ -1,0 +1,16 @@
+name: cron-explainer
+version: 0.1.0
+description: "Explain a standard five-field cron expression in plain words."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [expression], properties: { expression: { type: string } } }
+outputs: { type: object, required: [explanation], properties: { explanation: { type: string } } }
+tags: [devops, scheduling, cron]

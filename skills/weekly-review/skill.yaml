@@ -1,0 +1,16 @@
+name: weekly-review
+version: 0.1.0
+description: "Structure a week of raw work notes into wins, misses and next week's shortlist, without inflating or hiding anything."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [wins, misses, next_week], properties: { wins: { type: array, items: { type: string } }, misses: { type: array, items: { type: string } }, next_week: { type: array, items: { type: string } } } }
+tags: [productivity, review, planning]

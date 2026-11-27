@@ -1,0 +1,16 @@
+name: citation-checker
+version: 0.1.0
+description: "Check citation records for missing years, empty author lists and malformed DOIs."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [citations], properties: { citations: { type: array, items: { type: object, properties: { title: { type: string }, authors: { type: array }, year: { type: integer }, doi: { type: string } } } } } }
+outputs: { type: object, required: [checked, issues], properties: { checked: { type: integer }, issues: { type: array, items: { type: object, required: [index, problem], properties: { index: { type: integer }, problem: { type: string } } } } } }
+tags: [research, citations, quality]

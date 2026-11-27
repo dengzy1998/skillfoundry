@@ -1,0 +1,37 @@
+name: "SkillFoundry Verify"
+description: "Validate, lint and conformance-test an agent skill package, and upload a portable evidence bundle."
+author: "dengzy1998"
+inputs:
+  package-path:
+    description: "Path to the skill package directory (containing skill.yaml)."
+    required: true
+  python-version:
+    description: "Python version to use."
+    required: false
+    default: "3.12"
+  evidence-dir:
+    description: "Where to write the evidence bundle (evidence.json + report.html)."
+    required: false
+    default: "skillfoundry-evidence"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install SkillFoundry
+      shell: bash
+      run: |
+        python3 -m pip install --upgrade pip
+        python3 -m pip install pyyaml
+        python3 -m pip install "$GITHUB_ACTION_PATH/.."
+    - name: Verify the skill package
+      shell: bash
+      run: skillfoundry verify "${{ inputs.package-path }}" --out "${{ inputs.evidence-dir }}"
+    - name: Upload evidence bundle
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: skillfoundry-evidence
+        path: ${{ inputs.evidence-dir }}

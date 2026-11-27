@@ -1,0 +1,8 @@
+- id: simple-csv
+  run: tools/run.py
+  input: { csv: "name,age\nAna,31\nBo,\n" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"rows\": 2"] }
+- id: header-only
+  run: tools/run.py
+  input: { csv: "a,b\n" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"rows\": 0"] }

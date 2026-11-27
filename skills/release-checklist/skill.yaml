@@ -1,0 +1,16 @@
+name: release-checklist
+version: 0.1.0
+description: "Evaluate release readiness from a change summary: produce the checklist verdict, blockers and remaining checks."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: []
+inputs: { type: object }
+outputs: { type: object, required: [ready, blockers, checks], properties: { ready: { type: boolean }, blockers: { type: array, items: { type: string } }, checks: { type: array, items: { type: string } } } }
+tags: [devops, release, quality]

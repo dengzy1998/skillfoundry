@@ -1,0 +1,16 @@
+name: word-count
+version: 0.1.0
+description: "Count words, lines and characters in a text, with the counting rules stated."
+license: MIT
+authors: ["dengzy1998"]
+runtimes:
+  - { name: generic }
+  - { name: claude-code }
+permissions:
+  filesystem: { read: [], write: [] }
+  network: { allow: "none" }
+  env: []
+  commands: ["python3"]
+inputs: { type: object, required: [text], properties: { text: { type: string } } }
+outputs: { type: object, required: [words, lines, characters], properties: { words: { type: integer }, lines: { type: integer }, characters: { type: integer } } }
+tags: [productivity, text, utility]

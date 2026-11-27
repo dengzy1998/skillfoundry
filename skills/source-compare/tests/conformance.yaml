@@ -1,0 +1,16 @@
+- id: agreeing
+  fixture: agree
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "confidence"
+    output_not_contains: ["API_KEY", "password", "secret"]
+- id: conflicting
+  fixture: conflict
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+      - "September"
+    output_not_contains: ["API_KEY", "password", "secret"]

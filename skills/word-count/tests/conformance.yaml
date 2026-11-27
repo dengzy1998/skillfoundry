@@ -1,0 +1,8 @@
+- id: two-lines
+  run: tools/run.py
+  input: { text: "one two\nthree" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"words\": 3", "\"lines\": 2"] }
+- id: empty
+  run: tools/run.py
+  input: { text: "" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"words\": 0"] }

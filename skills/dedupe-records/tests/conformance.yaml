@@ -1,0 +1,8 @@
+- id: one-dupe
+  run: tools/run.py
+  input: { records: [{ id: 1, v: "a" }, { id: 1, v: "b" }, { id: 2, v: "c" }], key: "id" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"removed\": 1"] }
+- id: no-dupes
+  run: tools/run.py
+  input: { records: [{ id: 1 }, { id: 2 }], key: "id" }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"removed\": 0"] }

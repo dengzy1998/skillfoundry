@@ -1,0 +1,8 @@
+- id: mixed-commits
+  run: tools/run.py
+  input: { commits: [{ type: feat, message: "add export" }, { type: fix, scope: parser, message: "handle empty file" }, { type: docs, message: "update README" }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["Added", "Fixed", "Documentation"] }
+- id: unknown-type
+  run: tools/run.py
+  input: { commits: [{ type: chore, message: "bump deps" }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["Other", "bump deps"] }

@@ -1,0 +1,9 @@
+{
+  "agreements": [
+    "Both agree the policy changed"
+  ],
+  "disagreements": [
+    "Source A says the old plan ends in June; Source B says September"
+  ],
+  "confidence": "low"
+}

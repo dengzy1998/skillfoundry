@@ -1,0 +1,8 @@
+- id: small-pr
+  run: tools/run.py
+  input: { files: [{ path: "a.py", additions: 10, deletions: 2 }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["low"] }
+- id: huge-file
+  run: tools/run.py
+  input: { files: [{ path: "big.py", additions: 400, deletions: 0 }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["high"] }

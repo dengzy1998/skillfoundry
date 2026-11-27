@@ -1,0 +1,8 @@
+- id: clean-set
+  run: tools/run.py
+  input: { citations: [{ title: "A", authors: ["Smith"], year: 2024, doi: "10.1000/xyz123" }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["\"checked\": 1"] }
+- id: bad-doi
+  run: tools/run.py
+  input: { citations: [{ title: "B", authors: [], doi: "doi.org/10.1" }] }
+  expect: { exit_code: 0, output_matches_schema: true, output_contains: ["malformed DOI", "missing year", "empty authors"] }

@@ -1,0 +1,11 @@
+{
+  "gaps": [
+    {
+      "area": "format_duration",
+      "missing_tests": [
+        "rounds half seconds consistently"
+      ],
+      "priority": "low"
+    }
+  ]
+}

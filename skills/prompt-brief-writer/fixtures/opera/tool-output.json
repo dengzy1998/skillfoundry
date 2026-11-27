@@ -1,0 +1,15 @@
+{
+  "brief": {
+    "subject": "A Beijing opera performer in full red face paint, mid-gesture on a dark stage",
+    "style": "Cinematic stage photography, single spotlight, deep blacks, vermilion and gold palette",
+    "constraints": [
+      "Vertical composition",
+      "Face paint pattern must stay symmetrical"
+    ],
+    "avoid": [
+      "Modern clothing",
+      "Text or logos",
+      "Blurred hands"
+    ]
+  }
+}
