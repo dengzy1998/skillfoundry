@@ -1,0 +1,29 @@
+name: agenda-builder
+version: 1.0.0
+description: Builds a concise meeting agenda from a goal and a list of topics.
+license: MIT
+authors:
+  - SkillFoundry example library
+runtimes:
+  - name: generic
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands: []
+inputs:
+  type: object
+  required: [goal, topics]
+  properties:
+    goal: {type: string}
+    topics: {type: array, items: {type: string}}
+outputs:
+  type: object
+  required: [agenda, topic_count]
+  properties:
+    agenda: {type: string}
+    topic_count: {type: integer}
+tags: [meetings, planning]

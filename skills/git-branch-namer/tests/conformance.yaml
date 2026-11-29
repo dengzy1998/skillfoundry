@@ -1,0 +1,18 @@
+- id: feature
+  run: tools/run.py
+  input:
+    title: Add CSV export
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - add-csv-export
+- id: punctuation
+  run: tools/run.py
+  input:
+    title: 'Fix: retry / timeout!'
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - fix-retry-timeout

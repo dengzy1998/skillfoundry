@@ -59,27 +59,38 @@ where a case declares `recorded: true`. No LLM is invoked — conformance is det
 - `verify <pkg> [--out DIR]` — validate + lint + test, then emit an **evidence bundle**:
   `evidence.json` (machine-readable: manifest hash, timestamps, per-check results, environment)
   and `report.html` (single-file static report, no external assets)
-- `inspect <pkg>` — print a human summary (permissions surface, runtimes, test count)
+- `inspect <pkg>` — print a human summary (metadata, permissions surface, runtimes, test count)
 - `diff <old-pkg> <new-pkg> [--json]` — compare two package versions: metadata, runtimes,
   tags, permissions (flagging a widened declared surface), input/output contract changes,
   conformance case changes, and file inventory; exit 0 when identical, 1 when different
-- `pack <pkg> [--out file]` — deterministic .tar.gz of the package (sorted entries, fixed mtime)
+- `package <pkg> --out file` — validate and create a deterministic .tar.gz (sorted entries,
+  normalized modes and timestamps, package SHA-256); `pack` remains an alias
 - `catalog build <dir-of-packages> --out site/` — static catalog site (index.html + one page
   per skill) generated from manifests; pure static, no JS frameworks
 - `doctor` — environment self-check
 
 ## Reference skill library (`skills/` in repo root)
-36 real, useful skill packages across categories (research, coding, content, data, devops,
+44 real, useful skill packages across categories (research, coding, content, data, devops,
 media, productivity), each complete: manifest with honest permissions, SKILL.md instructions
 a runtime could actually follow, fixtures, and >=2 conformance cases that PASS in fixture mode.
 
+## Permission-template library
+
+`skillfoundry.permissions` contains four immutable profiles: `read-only-analyst`,
+`contributor`, `maintainer`, and `admin`. `authorize(profile, action, target)`
+uses exact environment-variable and command matches, hostname scopes, and
+relative `workspace/` filesystem globs. Unknown actions, unknown profiles,
+absolute paths, traversal paths, malformed scopes, and unlisted resources are
+denied. `validate_profile` rejects scopes that could escape the workspace or
+smuggle shell arguments into command permissions.
+
 ## Repo layout
 ```
-skillfoundry/           # python package
+skillfoundry/           # Python package and permission templates
 tests/                  # pytest suite for the tool itself
-skills/                 # 36 reference packages
+skills/                 # 44 reference packages
 examples/               # a worked example + sample evidence report
-docs/                   # format spec, authoring guide, security model, faq
+docs/                   # format, authoring, packaging, migration, security, and faq
 action/                 # GitHub Action (action.yml + README) wrapping `verify`
 README.md  LICENSE(MIT)  .gitignore  pyproject.toml  SPEC.md(this file)
 ```

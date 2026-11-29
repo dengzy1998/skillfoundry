@@ -1,0 +1,12 @@
+{
+  "dependencies": [
+    {
+      "name": "tool",
+      "license": "GPL-3.0"
+    }
+  ],
+  "review": true,
+  "notes": [
+    "Confirm compatibility for GPL-3.0."
+  ]
+}

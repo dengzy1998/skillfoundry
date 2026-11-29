@@ -1,0 +1,18 @@
+- id: english
+  run: tools/run.py
+  input:
+    text: This is the plan and the result.
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - '"language": "en"'
+- id: empty
+  run: tools/run.py
+  input:
+    text: ''
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - unknown

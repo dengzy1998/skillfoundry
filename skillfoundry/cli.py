@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import platform
 import re
@@ -26,8 +27,13 @@ def _inspect(package: SkillPackage) -> int:
             return 1
         try:
             cases = yaml.safe_load(cases_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, yaml.YAMLError) as exc:
-            print(f"tests/conformance.yaml: {exc}", file=sys.stderr)
+        except (OSError, UnicodeError):
+            print("tests/conformance.yaml: cannot be read; check that it is UTF-8 and readable", file=sys.stderr)
+            return 1
+        except yaml.YAMLError as exc:
+            mark = getattr(exc, "problem_mark", None)
+            location = f"line {mark.line + 1}, column {mark.column + 1}" if mark is not None else "unknown location"
+            print(f"tests/conformance.yaml: invalid YAML at {location}; check indentation, quoting, and separators", file=sys.stderr)
             return 1
         if not isinstance(cases, list):
             print("tests/conformance.yaml: must be a list of cases", file=sys.stderr)
@@ -44,6 +50,12 @@ def _inspect(package: SkillPackage) -> int:
     print(manifest["description"])
     print(f"License: {manifest['license']}")
     print(f"Entry: {manifest['entry']}")
+    if manifest.get("authors"):
+        print(f"Authors: {display(manifest['authors'])}")
+    if manifest.get("homepage"):
+        print(f"Homepage: {manifest['homepage']}")
+    if manifest.get("repository"):
+        print(f"Repository: {manifest['repository']}")
     runtimes = [r["name"] + (f" >= {r['min_version']}" if "min_version" in r else "") for r in manifest["runtimes"]]
     print(f"Runtimes: {display(runtimes)}")
     print(f"Tags: {display(manifest['tags'])}")
@@ -65,6 +77,37 @@ def _doctor() -> int:
     print(f"PyYAML: {'available' if yaml_ok else 'missing (required)'}")
     print(f"pytest: {'available' if pytest_ok else 'missing (optional; needed for development tests)'}")
     return 0 if python_ok and yaml_ok else 1
+
+
+def _print_package_errors(root: Path, errors: list[object]) -> None:
+    try:
+        resolved_root = root.resolve()
+    except (OSError, RuntimeError):
+        resolved_root = None
+    for error in errors:
+        path = getattr(error, "path", "package")
+        if resolved_root is not None:
+            try:
+                candidate = Path(path)
+                if candidate.is_absolute() and candidate.is_relative_to(resolved_root):
+                    relative = candidate.relative_to(resolved_root).as_posix()
+                    path = relative if relative != "." else "package directory"
+            except (OSError, ValueError):
+                pass
+        print(f"error: {path}: {getattr(error, 'message', str(error))}", file=sys.stderr)
+
+
+def _print_package_warnings(result: object) -> None:
+    for warning in getattr(result, "warnings", []):
+        print(f"warning: {warning}", file=sys.stderr)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _init_package(directory: Path, template: str) -> int:
@@ -165,9 +208,9 @@ def main(argv: list[str] | None = None) -> int:
     verify_command = commands.add_parser("verify", help="Validate, lint, and test a package")
     verify_command.add_argument("pkg", type=Path, help="Path to the package directory")
     verify_command.add_argument("--out", type=Path, required=True, help="Directory for verification evidence")
-    pack_command = commands.add_parser("pack", help="Create a deterministic package archive")
-    pack_command.add_argument("pkg", type=Path, help="Path to the package directory")
-    pack_command.add_argument("--out", type=Path, required=True, help="Output tar.gz file")
+    package_command = commands.add_parser("package", aliases=["pack"], help="Create a deterministic package archive")
+    package_command.add_argument("pkg", type=Path, help="Path to the package directory")
+    package_command.add_argument("--out", type=Path, required=True, help="Output tar.gz file")
     diff_command = commands.add_parser("diff", help="Compare two skill packages")
     diff_command.add_argument("old", type=Path, help="Path to the older package directory")
     diff_command.add_argument("new", type=Path, help="Path to the newer package directory")
@@ -180,6 +223,13 @@ def main(argv: list[str] | None = None) -> int:
     catalog_build = catalog_commands.add_parser("build", help="Build HTML and JSON catalog files")
     catalog_build.add_argument("dir", type=Path, help="Directory containing skill packages")
     catalog_build.add_argument("--out", type=Path, required=True, help="Catalog output directory")
+    permissions_command = commands.add_parser("permissions", help="Inspect built-in permission profiles")
+    permissions_commands = permissions_command.add_subparsers(dest="permissions_command", required=True)
+    permissions_commands.add_parser("list", help="List the built-in permission profiles")
+    permissions_check = permissions_commands.add_parser("check", help="Check one operation against a profile")
+    permissions_check.add_argument("profile", help="Profile name")
+    permissions_check.add_argument("action", help="filesystem.read, filesystem.write, network, env, or command")
+    permissions_check.add_argument("target", help="Path, host, environment variable, or executable")
     commands.add_parser("doctor", help="Check Python and dependency availability")
     args = parser.parse_args(argv)
     if args.command == "doctor":
@@ -192,6 +242,16 @@ def main(argv: list[str] | None = None) -> int:
         summary = build_catalog(args.dir, args.out)
         print(f"Catalog: {summary['built']} skills, {len(summary['skipped'])} skipped")
         return 0
+    if args.command == "permissions":
+        from .permissions import authorize, list_profiles
+
+        if args.permissions_command == "list":
+            for profile in list_profiles():
+                print(f"{profile.name}: {profile.description}")
+            return 0
+        allowed = authorize(args.profile, args.action, args.target)
+        print("allowed" if allowed else "denied")
+        return 0 if allowed else 1
     if args.command == "verify":
         from .verify import verify_package
 
@@ -210,8 +270,10 @@ def main(argv: list[str] | None = None) -> int:
         for result in (old_result, new_result):
             if not result.valid:
                 valid = False
-                for error in result.errors:
-                    print(f"error: {error}", file=sys.stderr)
+        if not old_result.valid:
+            _print_package_errors(args.old, old_result.errors)
+        if not new_result.valid:
+            _print_package_errors(args.new, new_result.errors)
         if not valid:
             return 1
         assert old_result.package is not None
@@ -226,15 +288,20 @@ def main(argv: list[str] | None = None) -> int:
 
     result = load_package(args.pkg)
     if not result.valid:
-        for error in result.errors:
-            print(f"error: {error}", file=sys.stderr)
+        _print_package_errors(args.pkg, result.errors)
         return 1
     assert result.package is not None
-    if args.command == "pack":
+    _print_package_warnings(result)
+    if args.command in {"package", "pack"}:
         from .pack import pack_package
 
-        packed = pack_package(result.package, args.out)
-        print(f"Packed {result.package.manifest['name']} to {packed}")
+        try:
+            packed = pack_package(result.package, args.out)
+            digest = _sha256(packed)
+        except (OSError, ValueError) as exc:
+            print(f"error: package archive was not written: {exc}", file=sys.stderr)
+            return 1
+        print(f"Packaged {result.package.manifest['name']} {result.package.manifest['version']} -> {packed} (sha256: {digest})")
         return 0
     if args.command == "inspect":
         return _inspect(result.package)

@@ -35,6 +35,13 @@ my-skill/
 | `tags` | list of strings | no | Free-form, used by catalogs |
 | `entry` | string | no | Path of the instruction file, default `SKILL.md`; must resolve inside the package |
 
+Homepage and repository values must be absolute HTTP or HTTPS URLs without
+embedded credentials. Runtime names and the package version use the documented
+sets and SemVer format. Environment scopes must be variable names, command
+scopes must be executable names, and network scopes must be hostnames rather
+than URLs or paths. Unknown `x-...` fields are preserved for forward-compatible
+metadata.
+
 ### `permissions`
 
 ```yaml
@@ -52,6 +59,31 @@ Permissions are **declarations that are checked**, not a kernel sandbox:
 the linter flags instructions that reach beyond them, and the conformance
 runner executes tool scripts with an environment scrubbed to the declared
 `env` names (plus `PATH`). See `security-model.md`.
+
+### Reusable permission templates
+
+Applications that need to authorize an operation can use the built-in
+`skillfoundry.permissions` library. It supplies four immutable profiles:
+
+- `read-only-analyst`: read `workspace/input/**` only;
+- `contributor`: read `workspace/**`, write `workspace/output/**`, and run `python3`;
+- `maintainer`: read the workspace, write `workspace/src/**`, `workspace/tests/**`,
+  or `workspace/docs/**`, and use its listed hosts, environment variables, and commands;
+- `admin`: read/write `workspace/**`, with broad network access and a small explicit
+  command/environment set, while host paths and `sudo` remain denied.
+
+```python
+from skillfoundry.permissions import authorize
+
+authorize("contributor", "filesystem.write", "workspace/output/report.json")  # True
+authorize("contributor", "filesystem.write", "workspace/src/app.py")        # False
+```
+
+`authorize` denies unknown profiles and actions, absolute or traversal paths,
+malformed hostnames, and every scope omitted from a profile. Use
+`validate_profile` before accepting a custom profile. The library is an
+authorization helper, not a kernel sandbox; callers still need to enforce the
+decision at their execution boundary.
 
 ## Conformance tests: `tests/conformance.yaml`
 
@@ -98,7 +130,10 @@ Schemas use a JSON-Schema subset: `type`, `required`, `properties`, `items`,
 
 ## Package archives
 
-`skillfoundry pack` produces a deterministic `.tar.gz`: entries sorted by
-path, zeroed timestamps and ownership, `.git`/`__pycache__` excluded. Two
-packs of an unchanged tree are byte-identical, so an archive's hash is a
-stable reference to an exact package version.
+`skillfoundry package` produces a deterministic `.tar.gz`: entries sorted by
+path, normalized modes, zeroed timestamps and ownership, `.git`, Python and
+pytest caches, `.pyc`, and evidence outputs excluded. It rejects escaping or directory symlinks,
+non-portable paths, special files, and likely embedded credentials in text files.
+Two packages of an unchanged tree are byte-identical, so the reported SHA-256 is
+a stable reference to an exact package version. The older `pack` command remains
+an alias.

@@ -34,6 +34,24 @@ permissions:
 A small declared surface is a feature: reviewers and judges can see at a
 glance what your skill intends to touch.
 
+For applications that choose permissions at runtime, start with a built-in
+template instead of assembling an unrestricted block. The four profiles are
+available from `skillfoundry.permissions` and are ordered from least to most
+privileged:
+
+```python
+from skillfoundry.permissions import authorize, get_profile, validate_profile
+
+profile = get_profile("contributor")
+assert not validate_profile(profile)
+if authorize(profile, "filesystem.write", "workspace/output/result.json"):
+    write_result()
+```
+
+Every omitted scope is denied. The evaluator rejects absolute paths, `..`
+traversal, shell arguments disguised as command names, and URL-shaped network
+targets. Keep the profile decision next to the code that performs the action.
+
 ## 4. Add fixtures and conformance cases
 
 A conformance case pins down one behaviour. Two styles:
@@ -73,11 +91,17 @@ skillfoundry validate my-skill
 skillfoundry lint     my-skill
 skillfoundry test     my-skill
 skillfoundry verify   my-skill --out evidence/   # evidence.json + report.html
-skillfoundry pack     my-skill --out my-skill-0.1.0.tar.gz
+skillfoundry inspect  my-skill
+skillfoundry package  my-skill --out dist/my-skill-0.1.0.tar.gz
 ```
 
 Attach the evidence bundle to your release or submission: it states what
 was checked, with which tool version, and what passed.
+
+`validate` checks metadata and package files, then reports advisory instruction
+warnings without failing the package. `package` refuses structural errors and
+likely credentials, and writes the same deterministic archive on repeat runs.
+Use `pack` as a backwards-compatible alias. See [packaging examples](packaging.md).
 
 ## Worked mini-example
 
@@ -122,3 +146,19 @@ print(json.dumps({"words": len(text.split()), "lines": text.count("\n") + 1 if t
 
 That is a complete, verifiable package: manifest, instructions, a tool, and
 a test that proves the declared contract on a controlled input.
+
+## Adapting learned skills
+
+The Muse learned-skill template keeps instructions in `SKILL.md` beside a
+`skill.yaml` containing discovery fields such as `title`, `category`, and
+`include_in_prompt`. Existing custom skills also use frontmatter or reference
+folders. Treat these as authoring references, not as interchangeable schemas:
+SkillFoundry requires a kebab-case `name`, SemVer `version`, and `description`.
+Add those fields and declare the actual permissions before validation. Optional
+metadata and unknown extension fields are preserved.
+
+Copy the reusable method rather than conversation logs, private account details,
+or real credentials. Remove unfilled template comments, state inputs and expected
+results, and keep secrets outside the package. Use explicit placeholders in
+sample configuration. A saved fixture tests the output contract; label agent
+behavior as untested until an actual runtime has exercised it.

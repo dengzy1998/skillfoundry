@@ -1,5 +1,7 @@
 import subprocess
 import sys
+import re
+import tarfile
 
 import pytest
 import yaml
@@ -135,7 +137,17 @@ def test_version(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert "skillfoundry 0.2.0" in capsys.readouterr().out
+    assert "skillfoundry 0.4.0" in capsys.readouterr().out
+
+
+def test_permissions_cli_lists_and_checks(capsys):
+    assert main(["permissions", "list"]) == 0
+    listed = capsys.readouterr().out
+    assert "read-only-analyst" in listed and "admin" in listed
+    assert main(["permissions", "check", "contributor", "filesystem.write", "workspace/output/a.json"]) == 0
+    assert capsys.readouterr().out == "allowed\n"
+    assert main(["permissions", "check", "contributor", "filesystem.write", "workspace/src/a.py"]) == 1
+    assert capsys.readouterr().out == "denied\n"
 
 
 @pytest.mark.parametrize("command", ["validate", "inspect"])
@@ -161,3 +173,96 @@ def test_subprocess_doctor_without_site_packages():
     assert result.returncode == 1
     assert "PyYAML: missing" in result.stdout
     assert "Traceback" not in result.stderr
+
+
+def test_package_command_and_pack_alias_produce_the_same_archive(make_package, tmp_path, capsys):
+    root = make_package()
+    package_path = tmp_path / "one.tar.gz"
+    alias_path = tmp_path / "two.tar.gz"
+
+    assert main(["package", str(root), "--out", str(package_path)]) == 0
+    package_output = capsys.readouterr().out
+    assert "Packaged example-skill 1.2.3" in package_output
+    first_hash = re.search(r"sha256: ([0-9a-f]{64})", package_output).group(1)
+    assert main(["pack", str(root), "--out", str(alias_path)]) == 0
+    alias_output = capsys.readouterr().out
+    second_hash = re.search(r"sha256: ([0-9a-f]{64})", alias_output).group(1)
+
+    assert first_hash == second_hash
+    assert package_path.read_bytes() == alias_path.read_bytes()
+    with tarfile.open(package_path, "r:gz") as archive:
+        assert "example-skill/skill.yaml" in archive.getnames()
+
+
+def test_validate_reports_instruction_completeness_as_warning(make_package, capsys):
+    root = make_package()
+    (root / "SKILL.md").write_text("Use the supplied input.\n", encoding="utf-8")
+
+    assert main(["validate", str(root)]) == 0
+
+    captured = capsys.readouterr()
+    assert "Valid package: example-skill 1.2.3" in captured.out
+    assert "warning: entry: start the instruction file" in captured.err
+
+
+def test_validate_duplicate_metadata_error_is_actionable_and_relative(make_package, capsys):
+    root = make_package()
+    (root / "skill.yaml").write_text(
+        "name: example-skill\nname: shadowed\nversion: 1.2.3\ndescription: Example\n",
+        encoding="utf-8",
+    )
+
+    assert main(["validate", str(root)]) == 1
+
+    captured = capsys.readouterr()
+    assert "skill.yaml: duplicate key at line 2" in captured.err
+    assert "shadowed" not in captured.err
+    assert captured.out == ""
+
+
+def test_validate_secret_error_redacts_the_value(make_package, capsys):
+    root = make_package()
+    canary = "secret-value-that-must-not-be-echoed-2026"
+    (root / "README.md").write_text(f"API_TOKEN=\"{canary}\"\n", encoding="utf-8")
+
+    assert main(["validate", str(root)]) == 1
+
+    error = capsys.readouterr().err
+    assert "README.md" in error and "credential assignment" in error
+    assert canary not in error
+
+
+def test_inspect_displays_author_metadata(make_package, manifest, capsys):
+    manifest["authors"] = ["Example Author", "Second Author"]
+    root = make_package(manifest)
+    assert main(["inspect", str(root)]) == 0
+    output = capsys.readouterr().out
+    assert "Authors: Example Author, Second Author" in output
+
+
+def test_package_command_refuses_secret_before_creating_output(make_package, tmp_path, capsys):
+    root = make_package()
+    canary = "secret-value-that-must-not-be-echoed-2026"
+    (root / "README.md").write_text(f"PASSWORD=\"{canary}\"\n", encoding="utf-8")
+    output = tmp_path / "package.tar.gz"
+
+    assert main(["package", str(root), "--out", str(output)]) == 1
+
+    captured = capsys.readouterr()
+    assert "README.md" in captured.err
+    assert canary not in captured.err
+    assert not output.exists()
+
+
+def test_package_io_failure_is_human_readable_and_atomic(make_package, tmp_path, capsys):
+    root = make_package()
+    output_directory = tmp_path / "output.tar.gz"
+    output_directory.mkdir()
+
+    assert main(["package", str(root), "--out", str(output_directory)]) == 1
+
+    captured = capsys.readouterr()
+    assert "package archive was not written" in captured.err
+    assert "Traceback" not in captured.err
+    assert output_directory.is_dir()
+    assert not list(tmp_path.glob(".output.tar.gz.*.tmp"))

@@ -1,0 +1,18 @@
+- id: heading
+  run: tools/run.py
+  input:
+    html: <h2>Title</h2><p>Text</p>
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - '## Title'
+- id: link
+  run: tools/run.py
+  input:
+    html: <p>See <a href="https://example.test">docs</a>.</p>
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - '[docs](https://example.test)'

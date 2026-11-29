@@ -13,11 +13,15 @@ real permissions.
 
 ### Manifest validation (`validate`)
 Structure and types of `skill.yaml`: required fields, kebab-case names,
-semantic versions, known runtime names, permission shapes, and that the
-entry file exists inside the package.
+semantic versions, known runtime names, permission scopes, credential-free
+metadata URLs, and that the entry file exists inside the package. Package files
+are checked for portable paths, symlink escapes, and special files. Package
+text files are scanned for likely credential material. Findings identify a
+file and line without including the matched value. Instruction titles and
+non-empty procedures are checked as completeness advisories.
 
 ### Instruction lint (`lint`)
-Static checks over `SKILL.md` against the declared permissions:
+Static checks over the configured instruction entry against the declared permissions:
 
 - references to secret locations (`~/.ssh`, `id_rsa`, `.env`, credential
   stores, `/etc/shadow`) not covered by declared filesystem read globs;
@@ -48,9 +52,29 @@ assertions (schemas, forbidden paths, change budgets, exit codes).
 - **Lint is pattern-based.** It catches common exfiltration and injection
   shapes; a determined author can phrase around patterns. Treat a clean
   lint as "no known red flags", never as "safe".
+- **Secret scanning is pattern-based.** It recognizes common credential forms
+  and suspicious literal assignments, but can miss unfamiliar formats or
+  intentional obfuscation. Findings are a prompt to inspect and remove the
+  sensitive value, not proof of a breach.
 - **Permissions are declarations.** Outside the conformance runner, nothing
   forces a runtime to honour them. Their value is reviewability: a human (or
   a judge, or CI) can see the intended surface and diff it against behaviour.
+
+## Permission-template helper
+
+The `skillfoundry.permissions` module adds a small deny-by-default evaluator
+for callers that need an explicit decision before an operation. Its four
+profiles scope filesystem access to relative `workspace/` paths, match
+environment variables and commands exactly, and match network hostnames
+without accepting URL paths. Unknown profiles and operations fail closed.
+Validation rejects absolute paths, parent traversal, invalid hostnames,
+embedded command arguments, and malformed environment names. The `admin`
+profile is intentionally broad only inside its declared workspace boundary;
+it does not grant host filesystem access or `sudo`.
+
+This helper returns a decision; it cannot contain a process or replace a
+kernel sandbox. Enforce the decision at the boundary that opens files,
+connects sockets, reads environment variables, or starts commands.
 
 ## Threat model in one paragraph
 

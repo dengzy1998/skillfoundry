@@ -1,0 +1,29 @@
+name: yaml-normalizer
+version: 0.1.0
+description: Parse a small YAML mapping and emit a stable, sorted JSON representation.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands:
+  - python3
+outputs:
+  type: object
+  required:
+  - normalized
+  properties:
+    normalized:
+      type: string
+tags:
+- data
+- yaml
+- normalization

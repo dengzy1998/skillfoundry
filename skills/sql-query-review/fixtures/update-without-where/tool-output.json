@@ -1,0 +1,6 @@
+{
+  "verdict": "warning",
+  "findings": [
+    "UPDATE has no WHERE clause and may affect every row."
+  ]
+}

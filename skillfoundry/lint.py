@@ -7,7 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from typing import Any
 
-from .package import _package_path
+from .package import _package_path, collect_package_files
+from .secret_scan import SecretScanError, scan_files
 
 
 def _permission(pkg: Any, *parts: str, default: Any = None) -> Any:
@@ -26,25 +27,60 @@ def _allowed_path(path: str, patterns: Any) -> bool:
     return any(fnmatch.fnmatch(path, str(p)) or fnmatch.fnmatch(path.lstrip("/"), str(p).lstrip("/")) for p in patterns)
 
 
-def _skill_text(pkg: Any) -> str:
+def _skill_text(pkg: Any) -> str | None:
     root = Path(getattr(pkg, "root", "."))
+    entry = (getattr(pkg, "manifest", {}) or {}).get("entry", "SKILL.md")
     try:
-        path = _package_path(root, "SKILL.md")
+        path = _package_path(root, entry)
         return path.read_text(encoding="utf-8")
-    except (OSError, ValueError):
-        return ""
+    except (OSError, UnicodeError, ValueError):
+        return None
 
 
 def lint_package(pkg: Any) -> list[dict[str, Any]]:
     """Return findings for the package's SKILL.md and permissions manifest."""
-    text = _skill_text(pkg)
+    loaded_text = _skill_text(pkg)
+    text = loaded_text or ""
     findings: list[dict[str, Any]] = []
 
-    def add(rule: str, severity: str, message: str, pos: int | None = None) -> None:
+    def add(rule: str, severity: str, message: str, pos: int | None = None, line: int | None = None) -> None:
         finding: dict[str, Any] = {"rule": rule, "severity": severity, "message": message}
-        if pos is not None:
+        if line is not None:
+            finding["line"] = line
+        elif pos is not None:
             finding["line"] = text.count("\n", 0, pos) + 1
         findings.append(finding)
+
+    if loaded_text is not None:
+        if not text.strip():
+            add("instruction-completeness", "warning", "add a non-empty procedure to the instruction file")
+        else:
+            first_line = next((line.strip() for line in text.splitlines() if line.strip()), "")
+            title = re.fullmatch(r"#\s+\S.*", first_line)
+            if title is None:
+                add("instruction-completeness", "warning", "start the instruction file with a level-one title such as `# Skill name`", 0)
+            body = "\n".join(line for line in text.splitlines() if not re.fullmatch(r"\s*#.*", line))
+            body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+            if not body.strip():
+                add("instruction-completeness", "warning", "add at least one procedure or expected result after the title")
+            if "<!--" in text or re.search(r"<(?:Skill Title|First part of the method|Next part of the method|Instruction that starts)", text, re.I):
+                add("instruction-template", "warning", "remove unfilled template comments and placeholders before publishing")
+
+    root = Path(getattr(pkg, "root", "."))
+    package_files, _ = collect_package_files(root)
+    try:
+        secret_findings = scan_files(root, package_files)
+    except SecretScanError as exc:
+        add("secret-scan", "error", str(exc))
+        secret_findings = []
+    for secret in secret_findings:
+        add(
+            "secret-material",
+            "error",
+            f"possible {secret.kind} detected; remove it or replace it with a non-sensitive placeholder",
+            line=secret.line,
+        )
+        findings[-1]["path"] = secret.path
 
     read_globs = _permission(pkg, "filesystem", "read", default=[])
     secret_patterns = [

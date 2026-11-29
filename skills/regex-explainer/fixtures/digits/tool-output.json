@@ -1,0 +1,7 @@
+{
+  "pattern": "\\d+",
+  "summary": "Matches one or more consecutive digits.",
+  "caveats": [
+    "It may match a digit run inside a larger string."
+  ]
+}

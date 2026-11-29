@@ -1,0 +1,10 @@
+{
+  "dependencies": [
+    {
+      "name": "requests",
+      "license": "Apache-2.0"
+    }
+  ],
+  "review": false,
+  "notes": []
+}

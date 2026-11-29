@@ -1,0 +1,7 @@
+- id: recorded-agenda
+  description: A recorded agenda contains the supplied topics and a count.
+  fixture: sample
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains: ["Agenda", "topic_count"]

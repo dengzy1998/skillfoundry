@@ -1,0 +1,35 @@
+name: sql-query-review
+version: 0.1.0
+description: Review a SQL query for clarity, missing filters, and obvious destructive
+  statements.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands: []
+outputs:
+  type: object
+  required:
+  - verdict
+  - findings
+  properties:
+    verdict:
+      type: string
+      enum:
+      - pass
+      - warning
+    findings:
+      type: array
+tags:
+- coding
+- sql
+- review

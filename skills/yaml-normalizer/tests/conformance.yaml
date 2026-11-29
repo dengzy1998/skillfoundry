@@ -1,0 +1,22 @@
+- id: sort-keys
+  run: tools/run.py
+  input:
+    b: 2
+    a: 1
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - '{\"a\":1,\"b\":2}'
+- id: nested
+  run: tools/run.py
+  input:
+    z:
+      b: false
+      a: x
+    a: first
+  expect:
+    exit_code: 0
+    output_matches_schema: true
+    output_contains:
+    - \"a\":\"first\"

@@ -214,3 +214,87 @@ def test_non_utf8_manifest(tmp_path):
     path = tmp_path / "skill.yaml"
     path.write_bytes(b"\xff\xfe")
     assert load_manifest(path).errors[0].code == "io"
+
+
+@pytest.mark.parametrize(
+    "field, value, code",
+    [
+        ("homepage", "not a url", "format"),
+        ("homepage", "ftp://example.test/project", "format"),
+        ("homepage", "https://[invalid-ipv6", "format"),
+        ("homepage", "https://example.test:bad-port", "format"),
+        ("repository", "https://bad host/repo", "format"),
+        ("repository", "https://user:password@example.test/repo", "secret"),
+        ("repository", "https:///missing-host", "format"),
+    ],
+)
+def test_metadata_urls_are_absolute_and_credential_free(manifest, field, value, code):
+    manifest[field] = value
+    result = validate_manifest(manifest)
+    assert not result.valid
+    assert any(error.path == field and error.code == code for error in result.errors)
+    assert "password" not in " ".join(error.message for error in result.errors)
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("env", ["API-KEY"]),
+        ("env", ["$HOME"]),
+        ("env", ["two words"]),
+        ("commands", ["python3 -m pip"]),
+        ("commands", ["/usr/bin/python3"]),
+        ("commands", ["git;echo"]),
+    ],
+)
+def test_permission_metadata_uses_atomic_scope_names(manifest, field, value):
+    manifest["permissions"][field] = value
+    result = validate_manifest(manifest)
+    assert not result.valid
+    assert any(error.path.startswith(f"permissions.{field}[") for error in result.errors)
+
+
+@pytest.mark.parametrize("host", ["https://api.example.com", "example.com:443", "example..com", "api.example.com/path"])
+def test_network_scopes_must_be_hostnames(manifest, host):
+    manifest["permissions"]["network"]["allow"] = [host]
+    result = validate_manifest(manifest)
+    assert not result.valid
+    assert any(error.path == "permissions.network.allow[0]" for error in result.errors)
+
+
+@pytest.mark.parametrize("host", ["api.example.com", "*.example.org", "localhost"])
+def test_network_host_scopes_allow_dns_names_and_subdomain_wildcards(manifest, host):
+    manifest["permissions"]["network"]["allow"] = [host]
+    assert validate_manifest(manifest).valid
+
+
+@pytest.mark.parametrize(
+    "content, line",
+    [
+        ("name: first\nname: second\nversion: 1.0.0\ndescription: Duplicate\n", 2),
+        ("name: ok\nversion: 1.0.0\ndescription: Duplicate\npermissions:\n  env: []\n  env: [TOKEN]\n", 6),
+    ],
+)
+def test_duplicate_manifest_keys_are_rejected_with_safe_location(tmp_path, content, line):
+    path = tmp_path / "skill.yaml"
+    path.write_text(content, encoding="utf-8")
+
+    result = load_manifest(path)
+
+    assert not result.valid
+    assert result.errors[0].code == "yaml"
+    assert "duplicate key" in result.errors[0].message
+    assert f"line {line}" in result.errors[0].message
+    assert "first" not in result.errors[0].message and "second" not in result.errors[0].message
+
+
+def test_yaml_syntax_error_does_not_echo_source_text(tmp_path):
+    path = tmp_path / "skill.yaml"
+    canary = "sample-value-that-must-not-appear-in-yaml-errors"
+    path.write_text(f"name: [\ndescription: {canary}\n", encoding="utf-8")
+
+    result = load_manifest(path)
+
+    assert not result.valid
+    assert "line " in result.errors[0].message
+    assert canary not in result.errors[0].message

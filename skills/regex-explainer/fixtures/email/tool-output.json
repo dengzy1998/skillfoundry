@@ -1,0 +1,7 @@
+{
+  "pattern": "^[^@]+@[^@]+$",
+  "summary": "Matches a simple email-like string containing one @ separator.",
+  "caveats": [
+    "It does not validate every email rule."
+  ]
+}

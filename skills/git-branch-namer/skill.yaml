@@ -1,0 +1,29 @@
+name: git-branch-namer
+version: 0.1.0
+description: Create a short, lowercase Git branch name from a work item title.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands:
+  - python3
+outputs:
+  type: object
+  required:
+  - branch
+  properties:
+    branch:
+      type: string
+tags:
+- coding
+- git
+- naming

@@ -1,0 +1,14 @@
+- id: three-topics
+  fixture: three-topics
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+    - Decisions
+- id: one-topic
+  fixture: one-topic
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+    - Topic A

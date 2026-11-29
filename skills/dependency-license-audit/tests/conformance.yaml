@@ -1,0 +1,14 @@
+- id: clean-list
+  fixture: clean
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+    - '"review": false'
+- id: review-list
+  fixture: review
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+    - GPL-3.0

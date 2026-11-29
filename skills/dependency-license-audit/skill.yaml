@@ -1,0 +1,33 @@
+name: dependency-license-audit
+version: 0.1.0
+description: Summarize dependency license records and flag entries that need review.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands: []
+outputs:
+  type: object
+  required:
+  - dependencies
+  - review
+  properties:
+    dependencies:
+      type: array
+    review:
+      type: boolean
+    notes:
+      type: array
+tags:
+- coding
+- dependencies
+- licensing

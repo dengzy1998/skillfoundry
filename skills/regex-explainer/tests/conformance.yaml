@@ -1,0 +1,14 @@
+- id: email
+  fixture: email
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+    - email-like
+- id: digits
+  fixture: digits
+  recorded: true
+  expect:
+    output_matches_schema: true
+    output_contains:
+    - digits

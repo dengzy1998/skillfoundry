@@ -1,0 +1,35 @@
+name: regex-explainer
+version: 0.1.0
+description: Explain the intent and common matching behaviour of a regular expression
+  supplied by the user.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands: []
+outputs:
+  type: object
+  required:
+  - pattern
+  - summary
+  - caveats
+  properties:
+    pattern:
+      type: string
+    summary:
+      type: string
+    caveats:
+      type: array
+tags:
+- coding
+- regex
+- documentation

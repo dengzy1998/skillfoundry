@@ -13,6 +13,10 @@ def test_pack_is_deterministic_and_contains_package_files(make_package, tmp_path
     (root / "tools" / "run.py").write_text("#!/usr/bin/env python3\nprint('ok')\n", encoding="utf-8")
     (root / "__pycache__").mkdir()
     (root / "__pycache__" / "cached.pyc").write_bytes(b"ignored")
+    cache = root / ".pytest_cache" / "v" / "cache"
+    cache.mkdir(parents=True)
+    cache_canary = "synthetic-test-token-value-0123456789"
+    (cache / "nodeids").write_text("API_TOKEN=" + cache_canary, encoding="utf-8")
     (root / ".git").mkdir()
     (root / ".git" / "config").write_text("ignored", encoding="utf-8")
     (root / "evidence").mkdir()
@@ -27,7 +31,7 @@ def test_pack_is_deterministic_and_contains_package_files(make_package, tmp_path
         names = archive.getnames()
         assert names == ["example-skill/SKILL.md", "example-skill/skill.yaml", "example-skill/tools/run.py"]
         assert archive.getmember("example-skill/tools/run.py").mode == 0o755
-        assert all("__pycache__" not in name and ".git" not in name and "/evidence/" not in name for name in names)
+        assert all("__pycache__" not in name and ".pytest_cache" not in name and ".git" not in name and "/evidence/" not in name for name in names)
 
 
 @pytest.mark.parametrize("target", ["../../outside", "/tmp/outside", "C:/outside", "..\\outside"])
@@ -75,3 +79,16 @@ def test_pack_ignores_disk_modes_and_timestamps(make_package, tmp_path):
     os.utime(path, (123456789, 123456789))
     second = pack_package(root, tmp_path / "second.tar.gz").read_bytes()
     assert first == second
+
+
+def test_pack_supports_long_names_and_remains_deterministic(make_package, tmp_path):
+    root = make_package()
+    long_name = "instruction-" + "x" * 105 + ".md"
+    (root / long_name).write_text("long path", encoding="utf-8")
+
+    first = pack_package(root, tmp_path / "first.tar.gz").read_bytes()
+    second = pack_package(root, tmp_path / "second.tar.gz").read_bytes()
+
+    assert first == second
+    with tarfile.open(tmp_path / "first.tar.gz", "r:gz") as archive:
+        assert f"{root.name}/{long_name}" in archive.getnames()

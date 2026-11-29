@@ -1,0 +1,31 @@
+name: meeting-agenda
+version: 0.1.0
+description: Turn meeting topics into a time-boxed agenda with a clear decision section.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands: []
+outputs:
+  type: object
+  required:
+  - agenda
+  - total_minutes
+  properties:
+    agenda:
+      type: array
+    total_minutes:
+      type: integer
+tags:
+- productivity
+- meetings
+- planning

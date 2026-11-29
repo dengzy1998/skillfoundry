@@ -1,0 +1,38 @@
+name: language-detector
+version: 0.1.0
+description: Identify the likely language of a short text using deterministic marker
+  words.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands:
+  - python3
+outputs:
+  type: object
+  required:
+  - language
+  - confidence
+  properties:
+    language:
+      type: string
+      enum:
+      - en
+      - es
+      - fr
+      - unknown
+    confidence:
+      type: number
+tags:
+- content
+- language
+- text

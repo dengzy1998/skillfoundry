@@ -30,6 +30,14 @@ sandbox copy, timeouts) and *checked* everywhere else by the linter.
 SkillFoundry is not a kernel sandbox; see `security-model.md` for the
 exact boundaries.
 
+**Can I reuse a permission policy in my application?**
+
+Yes. Import `skillfoundry.permissions` for the `read-only-analyst`,
+`contributor`, `maintainer`, and `admin` profiles. Call `validate_profile`
+when loading a custom profile and `authorize` for each operation. The helper
+denies omitted scopes and path or command escalation attempts; the caller
+still enforces the returned decision.
+
 **What are recorded fixtures?**
 A case can replay a recorded `tool-output.json` instead of executing a
 script — useful for instruction-only skills and API-shaped outputs.

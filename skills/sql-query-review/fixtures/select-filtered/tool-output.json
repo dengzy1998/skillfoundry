@@ -1,0 +1,6 @@
+{
+  "verdict": "pass",
+  "findings": [
+    "SELECT is filtered by an explicit WHERE clause."
+  ]
+}

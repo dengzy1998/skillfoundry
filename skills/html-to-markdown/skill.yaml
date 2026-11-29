@@ -1,0 +1,30 @@
+name: html-to-markdown
+version: 0.1.0
+description: Convert a small safe subset of HTML headings, paragraphs and links into
+  Markdown.
+license: MIT
+authors:
+- dengzy1998
+runtimes:
+- name: generic
+- name: codex
+permissions:
+  filesystem:
+    read: []
+    write: []
+  network:
+    allow: none
+  env: []
+  commands:
+  - python3
+outputs:
+  type: object
+  required:
+  - markdown
+  properties:
+    markdown:
+      type: string
+tags:
+- content
+- html
+- markdown

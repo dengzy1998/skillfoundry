@@ -79,3 +79,87 @@ one invalid directory, the command output, and HTML escaping.
   agent (per-pack validate/lint/test plus functional spot checks of
   redact-secrets and semver-bump). README/SPEC updates and this log entry
   were written by the coordinating agent.
+
+## v0.3.0 — 2026-11-27 (permission templates and library expansion)
+
+- Added `skillfoundry.permissions`, an immutable permission-template library
+  with `read-only-analyst`, `contributor`, `maintainer`, and `admin` profiles.
+  Filesystem grants are limited to relative `workspace/` globs; environment
+  variables and commands use exact names; network grants use hostname scopes.
+  Unknown profiles/actions, omitted scopes, unsafe paths, malformed profile
+  scopes, and command-argument escalation attempts fail closed. Added the
+  `permissions list` and `permissions check` CLI commands.
+- Added per-profile allow/deny coverage and negative tests for traversal,
+  absolute paths, URL-shaped network targets, undeclared environment secrets,
+  shell arguments, `sudo`, malformed custom profiles, and unknown profiles.
+- Reference library count: **36 -> 44 packages**. Added
+  `dependency-license-audit`, `git-branch-namer`, `html-to-markdown`,
+  `language-detector`, `meeting-agenda`, `regex-explainer`, `sql-query-review`,
+  and `yaml-normalizer`. All 44 packages pass `validate`, `lint`, and `test`;
+  catalog build reports **44 built, 0 skipped**.
+- Updated README, SPEC, and authoring, format, security-model, and FAQ docs for
+  the templates and 44-pack library. Bumped the package and CLI version to
+  **0.3.0**.
+- Regression suite: **372 passed before -> 411 passed after** (Python 3.12.3,
+  pytest 9.2.0); full suite green after the final changes. `git diff --check`
+  passed. Local high-confidence credential-signature scan: **clean**.
+- Work stayed local. Nothing was pushed or published.
+
+## v0.4.0 — 2026-11-29 (production packaging and regression hardening)
+
+- Added `skillfoundry package` as the preferred distribution command while
+  retaining `pack` as an alias. Archives have sorted PAX entries, normalized
+  modes and timestamps, zeroed ownership metadata, atomic output replacement,
+  and a reported SHA-256.
+- Expanded package validation across the full shipped tree: portable member
+  names, case-insensitive and Unicode normalization collisions, internal file
+  symlink rules, symlink escapes and loops, special files, entry encoding, and
+  non-empty instruction content.
+- Tightened manifest metadata checks for credential-free HTTP(S) URLs,
+  hostname-only network scopes, atomic environment and command entries, and
+  duplicate YAML keys. YAML and file errors now give line-oriented or
+  corrective messages without echoing source values.
+- Added common credential pattern checks to validation and packaging. Findings
+  report only the file, line, and category. No credentials were rotated.
+- Added instruction completeness advisories, a locally verifiable
+  `examples/skillpay-ready-package/`, a packaging guide, migration notes, and
+  `CHANGELOG.md`.
+- Regression suite: **411 passed before -> 490 passed after** (+79 focused
+  tests). Python 3.12.3, pytest 9.2.0. Full suite, `compileall`, and
+  `git diff --check` passed.
+- All 44 reference packages passed validation with zero lint errors or
+  instruction warnings. The SkillPay-ready example passed validation, lint,
+  and its recorded conformance case. Two local package commands produced
+  byte-identical archives.
+- Credential signature scan: working tree clean. Pre-release Git history scan:
+  3 reachable commits and 198 unique text blobs, with zero candidate findings.
+- Delivery: the source, docs, examples, and tests are complete, but staging was
+  blocked because `.git` is mounted read-only and Git could not create
+  `.git/index.lock`. No release commit was created and no push was attempted.
+
+### Resume 3 — independent verification and edge-case fixes
+
+- Verified on-disk status and diff first. Independently reproduced **490
+  passing tests** using the existing user site-packages on `PYTHONPATH`.
+- Preserved YAML merge-key compatibility alongside duplicate-key rejection;
+  added quoted credential-key detection and fail-closed unreadable-file
+  scanning. Secret lint findings now identify their source file.
+- Prevented archives from overwriting source-tree files and verified atomic
+  output preservation on injected write failures. Documented the output-path
+  restriction as a migration change.
+- Read the requested Muse template and existing custom skills as authoring
+  references; documented schema differences and added local SkillPay-example
+  commands with recorded-fixture limitations.
+- Added **21 tests** this resume. Final full suite: **511 passed**, **100
+  above the 411-test v0.3 baseline**. No tracked baseline test functions were
+  removed. `compileall` and `git diff --check` passed.
+- All **44 reference skills** passed validation, lint, and conformance. The
+  SkillPay example passed local CLI checks and two archives matched byte for
+  byte, with normalized archive metadata.
+- Worktree scan: **241 files, zero candidates**. Reachable history scan:
+  **198 unique text blobs, zero candidates**. Both scans use the local
+  credential heuristics and do not prove absence of unfamiliar secret formats.
+- Fresh staging attempt failed with exit 128 because `.git/index.lock` could
+  not be created on the read-only `.git` mount. No commit or push occurred;
+  the existing standing GitHub authorization remains sufficient once the
+  environment allows delivery.

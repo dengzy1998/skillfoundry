@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 
 from skillfoundry.lint import lint_package
-from skillfoundry.package import load_package
+from skillfoundry.package import SkillPackage, load_package
 
 
 def _package(make_package, text, manifest=None):
@@ -101,4 +101,39 @@ def test_lint_does_not_read_external_skill_symlink(make_package, tmp_path):
     (root / "SKILL.md").unlink()
     (root / "SKILL.md").symlink_to(external)
     assert lint_package(package) == []
+
+
+@pytest.mark.parametrize("text", ["Follow the task using the supplied data.", "# Skill title only"])
+def test_instruction_completeness_is_reported_as_warning(make_package, text):
+    findings = lint_package(_package(make_package, text))
+    warnings = [item for item in findings if item["rule"] == "instruction-completeness"]
+    assert warnings
+    assert all(item["severity"] == "warning" for item in warnings)
+
+
+def test_instruction_template_placeholders_are_reported(make_package):
+    text = "# Skill\n\n<!-- remove this template comment -->\n<First part of the method>\n"
+    findings = lint_package(_package(make_package, text))
+    assert any(item["rule"] == "instruction-template" for item in findings)
+
+
+def test_lint_checks_custom_instruction_entry(make_package, manifest):
+    manifest["entry"] = "instructions/start.md"
+    root = make_package(manifest)
+    (root / "instructions" / "start.md").write_text("# Skill\n\nRead only local input.\n", encoding="utf-8")
+    package = load_package(root).package
+    assert package is not None
+    assert not [item for item in lint_package(package) if item["rule"] == "instruction-completeness"]
+
+
+def test_lint_reports_secret_locations_without_values(make_package, manifest):
+    root = make_package(manifest)
+    canary = "high-entropy-secret-value-0123456789"
+    (root / "SKILL.md").write_text(f"# Example\n\nAPI_TOKEN=\"{canary}\"\n", encoding="utf-8")
+    package = SkillPackage(root, manifest)
+    findings = lint_package(package)
+    secret = next(item for item in findings if item["rule"] == "secret-material")
+    assert secret["severity"] == "error"
+    assert secret["line"] == 3
+    assert canary not in secret["message"]
 
